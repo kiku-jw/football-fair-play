@@ -74,6 +74,20 @@ button,input{font:inherit;color:inherit}
 #cine{position:absolute;left:0;top:0;width:100%;height:var(--stage-h,100%);pointer-events:none;opacity:0;transition:opacity .28s;
   background:radial-gradient(ellipse at 50% 58%,rgba(18,24,48,0) 40%,rgba(18,24,48,.58) 100%)}
 #app.cine #cine{opacity:1}
+#slomo{position:absolute;left:0;top:0;width:100%;height:var(--stage-h,100%);pointer-events:none;opacity:0;transition:opacity .22s;overflow:hidden;
+  background:linear-gradient(#0b1236,#0b1236) top/100% 6.5% no-repeat,linear-gradient(#0b1236,#0b1236) bottom/100% 6.5% no-repeat,
+    radial-gradient(ellipse at 50% 55%,rgba(120,190,255,0) 30%,rgba(60,120,255,.34) 66%,rgba(10,16,60,.82) 100%)}
+#slomo::before{content:"";position:absolute;inset:-40%;opacity:.95;
+  background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,0) 0 5deg,rgba(255,255,255,.42) 5.4deg 6.1deg,rgba(255,255,255,0) 6.5deg 11deg);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 55%,transparent 22%,#000 46%);mask-image:radial-gradient(ellipse at 50% 55%,transparent 22%,#000 46%)}
+#slomo::after{content:"";position:absolute;left:50%;top:55%;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid rgba(255,255,255,.85);opacity:0}
+#app.super #slomo{opacity:1}
+#app.super #slomo::before{animation:slospin 7s linear infinite}
+#app.super #slomo::after{animation:sloring .7s ease-out}
+#app.super #game{filter:saturate(1.3) contrast(1.07)}
+@keyframes slospin{to{transform:rotate(360deg)}}
+@keyframes sloring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(22)}}
+@media (prefers-reduced-motion:reduce){#app.super #slomo::before,#app.super #slomo::after{animation:none}#slomo::before{display:none}}
 #banner{position:absolute;left:0;right:0;top:calc(var(--stage-h)*.24);text-align:center;pointer-events:none;font-family:var(--font-display);font-weight:900;opacity:0}
 #banner.show{opacity:1;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 #banner span{display:inline-block;padding:.35em .9em;font-size:clamp(18px,3vw,28px);background:var(--cream);color:var(--ink);border:3px solid var(--line);border-radius:999px;box-shadow:0 4px 0 rgba(38,51,90,.22);max-width:92%}
@@ -253,6 +267,7 @@ h1{font-family:var(--font-display);font-weight:900;font-size:clamp(44px,min(9vw,
   <canvas id="game" data-ta="Двор с футбольным полем" aria-label="Двор с футбольным полем"></canvas>
   <div id="vig" aria-hidden="true"></div>
   <div id="cine" aria-hidden="true"></div>
+  <div id="slomo" aria-hidden="true"></div>
   <div id="labels"></div>
   <p id="hint" hidden data-t="Потяни по полю — камера повернётся. Двойное нажатие вернёт вид.">Потяни по полю — камера повернётся. Двойное нажатие вернёт вид.</p>
 
@@ -523,6 +538,9 @@ const UK = {
   'Верно! Наш вратарь поймает мяч.':'Правильно! Наш воротар зловить м’яч.', 'Соперник забьёт.':'Суперник заб’є.',
   'Здесь важнее другой принцип. ':'Тут важливіший інший принцип. ',
   'Удар через себя!':'Удар через себе!', 'Удар с лёту!':'Удар з льоту!', 'Удар с разворота!':'Удар з розвороту!', 'Кручёный удар!':'Кручений удар!', 'Пушечный удар!':'Гарматний удар!',
+  'Удар в сальто вперёд!':'Удар у сальто вперед!', 'Удар ножницами!':'Удар ножицями!', 'Удар с двойного разворота!':'Удар із подвійного розвороту!', 'Пас через себя!':'Пас через себе!', 'Пас головой!':'Пас головою!',
+  'Удар скорпиона!':'Удар скорпіона!', 'Удар головой в прыжке!':'Удар головою в стрибку!', 'Удар рабоной!':'Удар рабоною!', 'Удар парашютом!':'Удар парашутом!',
+  'Пас рабоной!':'Пас рабоною!', 'Радуга!':'Веселка!', 'Пас не глядя!':'Пас не дивлячись!', 'Финт и пас!':'Фінт і пас!', 'Пас шведкой!':'Пас шведкою!',
   'Пас пяткой!':'Пас п’ятою!', 'Пас верхом!':'Пас верхом!', 'Пас с разворота!':'Пас з розвороту!',
   'Серия: {0} подряд!':'Серія: {0} поспіль!', 'Точный пас!':'Точний пас!', 'Перехват!':'Перехоплення!',
   'Вратарь поймал мяч!':'Воротар зловив м’яч!', 'Вратарь поймал мяч':'Воротар зловив м’яч', 'Гол соперников':'Гол суперників', 'Атакуют {0}':'Атакують {0}', 'ГОЛ!':'ГОЛ!',
@@ -648,6 +666,9 @@ const EN = {
   'Верно! Наш вратарь поймает мяч.':'Correct! Our goalkeeper will catch the ball.', 'Соперник забьёт.':'The rival will score.',
   'Здесь важнее другой принцип. ':'The other principle matters more here. ',
   'Удар через себя!':'Bicycle kick!', 'Удар с лёту!':'Volley!', 'Удар с разворота!':'Spin shot!', 'Кручёный удар!':'Curling shot!', 'Пушечный удар!':'Cannon shot!',
+  'Удар в сальто вперёд!':'Front-flip kick!', 'Удар ножницами!':'Scissor kick!', 'Удар с двойного разворота!':'Double-spin shot!', 'Пас через себя!':'Overhead pass!', 'Пас головой!':'Header pass!',
+  'Удар скорпиона!':'Scorpion kick!', 'Удар головой в прыжке!':'Diving header!', 'Удар рабоной!':'Rabona!', 'Удар парашютом!':'Chip shot!',
+  'Пас рабоной!':'Rabona pass!', 'Радуга!':'Rainbow flick!', 'Пас не глядя!':'No-look pass!', 'Финт и пас!':'Step-over and pass!', 'Пас шведкой!':'Outside-foot pass!',
   'Пас пяткой!':'Backheel pass!', 'Пас верхом!':'Lob pass!', 'Пас с разворота!':'Spin pass!',
   'Серия: {0} подряд!':'{0} in a row!', 'Точный пас!':'Nice pass!', 'Перехват!':'Intercepted!',
   'Вратарь поймал мяч!':'Great save!', 'Вратарь поймал мяч':'The goalkeeper saved it', 'Гол соперников':'The rivals score', 'Атакуют {0}':'{0} attack', 'ГОЛ!':'GOAL!',
@@ -721,7 +742,16 @@ let players=[], T=null, timers=[];
 const ball = {x:0,z:0,h:0,owner:null,fly:null,held:null};
 const L = {cw:800,ch:600,cl:0,k:1};
 const camT = {x:0,z:0};
-const orb = {yaw:0,pitch:0,zoom:1,ys:0,ps:0,zs:1};   // поворот камеры, заданный игроком
+const orb = {yaw:0,pitch:0,zoom:1,ys:0,ps:0,zs:1};
+const occl = [];      // высокие предметы двора: дерево, дом, фонарь — с габаритами
+function buildOccl(){
+  scene.updateMatrixWorld(true);
+  const b=new THREE.Box3(), M2=1.6;
+  for(const env of [envs.village,envs.city]) for(const o of env.children){
+    b.setFromObject(o); if(b.isEmpty()||b.max.y<2.4||b.max.x-b.min.x>80||b.max.z-b.min.z>80) continue;
+    occl.push({o,x0:b.min.x-M2,x1:b.max.x+M2,z0:b.min.z-M2,z1:b.max.z+M2,y1:b.max.y+.6});
+  }
+}   // поворот камеры, заданный игроком
 
 /* ───────────── Звук и музыка ─────────────
    Файлы лежат в папке audio рядом со страницей. Если какой-то файл не загрузился,
@@ -841,6 +871,8 @@ const sfx = (() => {
     },
     duck(d){ if(music&&!G.musicOff) music.gain.setTargetAtTime(d?.4:1,ac.currentTime,.25) },
     whoosh(){ burst(.75,.13,650,'bandpass',.32) },
+    slowIn(){ tone(620,.9,'sine',.13,62); tone(110,1.1,'sine',.2,40); tone(1240,.5,'triangle',.04,180,.03); burst(1.1,.09,300,'lowpass',.5) },
+    slowOut(){ tone(90,.3,'sine',.1,520); burst(.3,.08,1400,'bandpass',.12) },
     kick(){ play('kick',.8,rnd(.95,1.06)) || (burst(.09,.7,700), tone(150,.11,'sine',.45,60)) },
     shot(){ play('shot',1,rnd(.97,1.03)) || play('kick',1,.85) || (burst(.12,.9,600), tone(130,.14,'sine',.6,50)) },
     trap(){ play('trap',.5,rnd(.95,1.1)) || play('kick',.22,1.5) || burst(.05,.22,500) },
@@ -997,6 +1029,7 @@ function buildFence(x0,z0,x1,z1,h){
 }
 function buildCity(){
   const r=rng(23), DK='#2c2c36';
+  let car, seatB, poplar, birch;
   // дома: пятиэтажка напротив, девятиэтажки по бокам и вдали
   buildBlock(-8,-47,0,64,5,12,'#e6dcc6',1);
   buildBlock(-58,-6,Math.PI/2,58,9,12,'#d9dee4',11);
@@ -1016,7 +1049,7 @@ function buildCity(){
   const fx=HX+6, fz=-(HZ+3.2);
   buildFence(-fx,fz,fx,fz,3); buildFence(-fx,fz,-fx,HZ+3,3); buildFence(fx,fz,fx,HZ+3,3);
   // машины во дворе
-  const car=(x,z,ry,col)=>{
+  car=(x,z,ry,col)=>{
     const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; root().add(g);
     box(4.1,.75,1.75,col,0,.72,0,g); box(2.2,.62,1.58,'#cfe0ee',-.15,1.4,0,g); box(2.34,.08,1.66,col,-.15,1.74,0,g);
     for(const sx of [-1.3,1.3]) for(const sz of [-.86,.86]){const w=cyl(.34,.34,.22,10,DK,sx,.34,sz,g); w.rotation.x=Math.PI/2}
@@ -1046,7 +1079,7 @@ function buildCity(){
   // турник-выбивалка, скамейки, фонари, гаражи
   for(const sx of [-1.4,1.4]) cyl(.06,.06,2.1,5,'#6f8fb0',-20+sx,1.05,-22.5);
   bar([-21.4,2.1,-22.5],[-18.6,2.1,-22.5],.05,'#6f8fb0');
-  const seatB=(x,z,ry)=>{
+  seatB=(x,z,ry)=>{
     const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; root().add(g);
     box(2.2,.1,.5,'#a9764a',0,.55,0,g); box(2.2,.1,.12,'#a9764a',0,.95,-.24,g);
     for(const bx of [-.9,.9]){box(.1,.55,.45,'#5d6470',bx,.27,0,g); box(.1,.5,.1,'#5d6470',bx,.75,-.24,g)}
@@ -1062,8 +1095,8 @@ function buildCity(){
   });
   box(4,3.4,4,'#c98f6b',34,1.7,-23); box(4.3,.2,4.3,'#8b8f98',34,3.5,-23); box(1.2,2.1,.1,'#5d6470',34,1.05,-20.96,null,false);
   // деревья: тополя, берёзы, клёны; кусты у ограды
-  const poplar=(x,z,h)=>{cyl(.16,.24,h*.35,6,'#7a5a3e',x,h*.175,z); const m=ico(1.25,1,'#5fa24a',x,h*.62,z); m.scale.set(1,h*.34,1); m.rotation.y=r()*6};
-  const birch=(x,z,s)=>{
+  poplar=(x,z,h)=>{cyl(.16,.24,h*.35,6,'#7a5a3e',x,h*.175,z); const m=ico(1.25,1,'#5fa24a',x,h*.62,z); m.scale.set(1,h*.34,1); m.rotation.y=r()*6};
+  birch=(x,z,s)=>{
     const t=cyl(.1*s,.16*s,3.6*s,6,'#eeede6',x,1.8*s,z); t.rotation.z=(r()-.5)*.08;
     for(let i=0;i<4;i++) box(.2*s,.08*s,.2*s,'#3a3a3a',x+(r()-.5)*.06,(.6+i*.75)*s,z,null,false);
     [[0,4.3,0,1.25],[-.8,3.7,.3,.95],[.8,3.8,-.3,1]].forEach(b=>{const m=ico(b[3]*s,0,r()<.5?'#8cc66a':'#7dba5c',x+b[0]*s,b[1]*s,z+b[2]*s); m.rotation.set(r()*3,r()*3,r()*3)});
@@ -1076,6 +1109,35 @@ function buildCity(){
     if(side===0){x=(r()*2-1)*(HX+5);z=-(HZ+4.4)-r()*1.2}
     else{x=(side===1?-1:1)*(HX+7.2+r()*1.5);z=(r()*2-1)*(HZ+1)}
     const m=add(new THREE.DodecahedronGeometry(.55+r()*.3,0),r()<.5?'#5c9f48':'#69ad52',x,.38,z); m.scale.y=.75; m.rotation.y=r()*6;
+  }  // ближняя сторона двора: бордюр с кустами, скамейки, второй проезд, машины, дома напротив
+  { const q=rng(91), NZ=HZ+3;
+    box((HX+6)*2,.22,.3,'#d9dbde',0,.11,NZ,null,false);
+    for(let i=0;i<22;i++){const x=-(HX+5)+i*2.45+(q()-.5)*.5; if(Math.abs(x)<2.5) continue; const m=add(new THREE.DodecahedronGeometry(.55+q()*.25,0),q()<.5?'#5c9f48':'#69ad52',x,.4,NZ+.9); m.scale.y=.75; m.rotation.y=q()*6}
+    flat(new THREE.PlaneGeometry(2.4,17),'#d2c7ab',0,.013,NZ+8.5);
+    seatB(-9,NZ+2.6,Math.PI); seatB(9,NZ+2.6,Math.PI);
+    box(.5,.75,.5,'#5d6470',-6.6,.37,NZ+2.6); box(.5,.75,.5,'#5d6470',11.6,.37,NZ+2.6);
+    const RZ=38;
+    flat(new THREE.PlaneGeometry(190,7),A,0,.012,RZ); flat(new THREE.PlaneGeometry(190,2.4),S,0,.014,RZ-5.1); flat(new THREE.PlaneGeometry(190,2.4),S,0,.014,RZ+5.1);
+    for(let i=0;i<12;i++) box(1.6,.03,.14,'#ffffff',-66+i*12,.03,RZ,null,false);
+    box(190,.18,.25,'#d9dbde',0,.09,RZ-3.6,null,false); box(190,.18,.25,'#d9dbde',0,.09,RZ+3.6,null,false);
+    flat(new THREE.PlaneGeometry(7,40),A,-42,.011,58); flat(new THREE.PlaneGeometry(7,40),A,44,.011,58);
+    car(-30,RZ+2,Math.PI,'#3b6fd4'); car(-12,RZ+2,Math.PI,'#f2f2f2'); car(6,RZ-2,0,'#d6473e'); car(18,RZ+2,Math.PI,'#6f8a6a'); car(33,RZ-2,0,'#ffc83d'); car(-42.6,56,Math.PI/2,'#f2f2f2');
+    for(const lp of [[-34,RZ-4.6],[-10,RZ-4.6],[14,RZ-4.6],[38,RZ-4.6]]){
+      cyl(.07,.1,5.2,6,'#6b7280',lp[0],2.6,lp[1]); box(.9,.12,.3,'#6b7280',lp[0]+.35,5.2,lp[1]); box(.5,.08,.24,'#fff3c4',lp[0]+.5,5.11,lp[1],null,false);
+    }
+    buildBlock(-6,60,0,62,9,12,'#e2d8c8',21);
+    buildBlock(72,58,-Math.PI/2,44,9,12,'#d9dee4',22);
+    buildBlock(-72,60,Math.PI/2,46,12,12,'#e8dccb',23);
+    buildBlock(-40,104,0,56,16,14,'#cdd6de',24);
+    buildBlock(44,108,0,60,12,12,'#d8d2c4',25);
+    // остановка, киоск и деревья вдоль проезда
+    const stop=new THREE.Group(); stop.position.set(-20,0,RZ+6.4); root().add(stop);
+    box(4.2,.12,1.6,'#6f8fb0',0,2.5,0,stop); box(4.2,2.2,.08,'#cfe0ee',0,1.3,.74,stop,false);
+    for(const sx of [-2,2]) box(.1,2.5,.1,'#5d6470',sx,1.25,.7,stop); box(3,.1,.5,'#a9764a',0,.55,.35,stop);
+    box(3.2,2.6,2.6,'#f2c14e',26,1.3,RZ+7); box(3.5,.2,2.9,'#d6473e',26,2.7,RZ+7); box(2.2,1,.08,'#cfe0ee',26,1.7,RZ+5.68,null,false);
+    [[-36,RZ+8,9],[-33.6,RZ+9,7.5],[36,RZ+8.5,9.5],[2,RZ+9,8.5]].forEach(t=>poplar(t[0],t[1],t[2]));
+    [[-27,34,1.1],[-14,35,1],[12,34.5,1.1],[27,35,1],[-48,30,1.1],[50,28,1.05]].forEach(b=>birch(b[0],b[1],b[2]));
+    [[-52,44,1.3],[54,46,1.3],[-10,48,1.2],[14,49,1.25]].forEach(t=>buildTree(t[0],t[1],t[2],q));
   }
 }
 
@@ -1204,6 +1266,53 @@ function buildScene(){
     const g=new THREE.Group(); scene.add(g);
     const mk=sg=>{const piv=new THREE.Group(), me=new THREE.Mesh(wg,bm); me.rotation.x=-Math.PI/2; piv.add(me); piv.scale.x=sg; g.add(piv); return piv};
     birds.push({g,l:mk(1),r:mk(-1),a:i*1.9,R:26+i*7,h:15+i*2.6,sp:.11+.025*i});
+  }
+  // ближняя сторона (за спиной у обычной камеры): ограда с калиткой, тропинка, дома, огород, колодец, холмы.
+  // Всё высокое стоит дальше z=34, чтобы не заслонять поле при обычном виде.
+  { const q=rng(77), NZ=HZ+3;
+    buildWall(-(HX+6),NZ,-2.6,NZ,q); buildWall(2.6,NZ,HX+6,NZ,q);
+    for(const sx of [-2.6,2.6]){box(.95,1.45,.95,'#c2b6a3',sx,.72,NZ); box(1.15,.16,1.15,'#d9cfbf',sx,1.52,NZ)}
+    flat(new THREE.PlaneGeometry(3.4,22),'#d8c9a0',0,.012,NZ+10); flat(new THREE.PlaneGeometry(64,3.6),'#d8c9a0',2,.012,NZ+22.5);
+    home(-21,45,Math.PI+.2,8.5,3.6,6,'#efe2c4','#b8603f');
+    home(9,47,Math.PI-.08,8,3.8,6,'#f3e8cf','#c96f4a');
+    home(33,43,Math.PI-.3,9,3.6,6.5,'#e9d9bb','#c96f4a');
+    home(-47,36,Math.PI/2+.3,7.5,3.4,5.5,'#f0e4c8','#b8603f');
+    [[-33,37,1.3],[-9,40,1.2],[20,39,1.35],[44,34,1.2],[-40,52,1.5],[-3,56,1.5],[24,57,1.4],[50,52,1.5],[-56,24,1.3],[58,22,1.3],[-44,6,1.2],[46,-2,1.2]].forEach(t=>buildTree(t[0],t[1],t[2],q));
+    [[-14,38,6],[-12,39.5,5],[40,48,6.5],[-30,50,6],[15,52,5.5],[55,38,6]].forEach(c=>buildCypress(c[0],c[1],c[2]));
+    // огород: грядки с ботвой и низкий штакетник
+    for(let i=0;i<5;i++){
+      box(6.5,.22,.8,'#8a6242',-34,.11,19+i*1.5,null,false);
+      for(let j=0;j<7;j++){const m=ico(.24+q()*.1,0,q()<.5?'#5c9f48':'#69ad52',-36.8+j*.95,.36,19+i*1.5,null,false); m.rotation.set(q()*3,q()*3,0)}
+    }
+    for(let i=0;i<9;i++){box(.12,.9,.12,'#e9dcc0',-38.3+i*1.08,.45,17.6); box(.12,.9,.12,'#e9dcc0',-38.3+i*1.08,.45,26.6)}
+    box(8.8,.1,.1,'#e9dcc0',-34,.62,17.6); box(8.8,.1,.1,'#e9dcc0',-34,.62,26.6);
+    // стог сена и колодец
+    for(const hb of [[33,20,0],[35.4,20.6,0],[34.2,20.3,1]]){const m=cyl(.85,.85,1.3,10,'#e3c66a',hb[0],hb[2]?2.3:.85,hb[1]); m.rotation.z=Math.PI/2; m.rotation.y=hb[0]*.3}
+    const well=new THREE.Group(); well.position.set(-13,0,35); root().add(well);
+    cyl(1,1.05,.95,9,'#b9aaa2',0,.47,0,well); cyl(.8,.8,.1,9,'#3c5a78',0,.9,0,well,false);
+    for(const sx of [-.85,.85]) box(.14,2.2,.14,'#8a6242',sx,1.5,0,well);
+    add(roofGeo(2.6,.8,1.5),'#c96f4a',0,2.55,0,well); bar([-.85,2.2,0],[.85,2.2,0],.05,'#8a6242',well);
+    // трава и цветы вдоль ближней ограды
+    const tf2=new THREE.InstancedMesh(new THREE.ConeGeometry(.1,.55,4),M('#5c9f48'),70);
+    for(let i=0;i<70;i++){
+      let x=(q()*2-1)*(HX+5), z=NZ+(q()<.5?-.9-q()*.9:1+q()*2.2); if(Math.abs(x)<2.4) x+=x<0?-3:3;
+      dm.position.set(x,.25,z); dm.rotation.set((q()-.5)*.5,q()*6,(q()-.5)*.5); dm.scale.setScalar(.7+q()*.8); dm.updateMatrix(); tf2.setMatrixAt(i,dm.matrix);
+    }
+    root().add(tf2);
+    for(const col of ['#ffffff','#ffd95a','#f2a0b5']){
+      const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.085,0),M(col),22);
+      for(let i=0;i<22;i++){let x=(q()*2-1)*(HX+5), z=NZ+1+q()*3; if(Math.abs(x)<2.4) x+=x<0?-3:3; dm.position.set(x,.14,z); dm.rotation.set(0,q()*6,0); dm.scale.setScalar(.8+q()*.6); dm.updateMatrix(); fl.setMatrixAt(i,dm.matrix)}
+      fl.castShadow=false; root().add(fl);
+    }
+    // холмы и деревушка позади
+    [[-75,100,48,.3,'#93c972'],[15,130,62,.28,'#a3d283'],[92,96,44,.33,'#8fc56e'],[-140,45,50,.3,'#9acd79'],[140,60,52,.3,'#93c972'],[-30,78,22,.24,'#86c060'],[55,74,24,.28,'#8cc467']]
+      .forEach(h=>{const m=ico(h[2],1,h[4],h[0],0,h[1],null,false);m.scale.set(1,h[3],1);m.rotation.y=q()*6});
+    vill(55,74,24,.28,[[-7,-3,5,3.4,4,1,1],[0,2,4,4.2,4,0,0],[7,-2,5,3,4.5,1,1],[-12,3,4,2.8,3.5,0,1]]);
+    vill(-30,78,22,.24,[[-4,-2,4.5,3,4,1,1],[3,1,4,3.6,4,0,0],[8,-4,4,2.6,3.5,1,1]]);
+    [[-90,38,120],[40,46,170],[120,34,130],[-20,42,200]].forEach(c=>{
+      const g=new THREE.Group(); g.position.set(c[0],c[1],c[2]); scene.add(g); clouds.push(g);
+      [[0,0,0,7],[7,-1,1,5],[-7,-1.2,-1,5.5],[2,2.5,0,4.5]].forEach(b=>{const m=add(new THREE.IcosahedronGeometry(b[3],0),cloudMat,b[0],b[1],b[2],g,false);m.scale.set(1.5,.55,1);m.receiveShadow=false;m.rotation.y=q()*6});
+    });
   }
   // пыль и травинки из-под ноги при ударе
   const pg=new THREE.IcosahedronGeometry(.15,0);
@@ -1477,11 +1586,47 @@ function updPlayer(p,dt){
       else if(k<.7){pose.thR=1.1;pose.knR=.5}
       else{const u=(1-k)/.3;pose.thR=1.1*u;pose.knR=.5*u}
       pose.tLean=.25*w;pose.aL=.5*w;pose.aR=-.5*w;
+    } else if(tr.type==='scorpion'){    // «скорпион»: ныряет вперёд и бьёт пятками из-за спины
+      pitch=1.3*w; y+=.6*w;
+      const u=k<.45?k/.45:1; pose.thL=pose.thR=.55*u*w+.2*w; pose.knR=(k>.38&&k<.62?2.3:1.2)*w; pose.knL=1.5*w;
+      pose.aL=pose.aR=-2.5*w; pose.azL=-.3*w-.07; pose.azR=.3*w+.07; pose.eL=pose.eR=-.15; pose.tLean=-.2*w;
+    } else if(tr.type==='header'){      // удар головой «рыбкой»
+      pitch=1.2*w; y+=.55*w;
+      pose.thL=pose.thR=.25*w; pose.knL=pose.knR=.25*w; pose.aL=pose.aR=.9*w; pose.azL=-.8*w-.07; pose.azR=.8*w+.07; pose.eL=pose.eR=-.2; pose.tLean=-.15*w;
+    } else if(tr.type==='rabona'){      // рабона: бьющая нога заходит за опорную
+      if(k<.5){const u=k/.5;pose.thR=.9*u;pose.knR=1.3*u;pose.zR=.55*u}
+      else if(k<.72){pose.thR=-.5;pose.knR=.25;pose.zR=.75}
+      else{const u=(1-k)/.28;pose.thR=-.5*u;pose.knR=.25*u;pose.zR=.75*u}
+      pose.thL=-.12*w; pose.knL=.3*w; pose.tRoll=-.22*w; pose.tLean=-.1*w; pose.azL=-1.5*w-.07; pose.azR=1.1*w+.07; pose.aL=pose.aR=0;
+    } else if(tr.type==='rainbow'){     // «радуга»: пятками перебрасывает мяч через себя
+      y+=.28*w; pose.thL=pose.thR=.75*w; pose.knL=pose.knR=1.7*w; pose.tLean=.35*w; pose.aL=pose.aR=.5*w; pose.azL=-.6*w-.07; pose.azR=.6*w+.07;
+    } else if(tr.type==='stepover'){    // финт: ноги по очереди обводят мяч
+      const a=Math.sin(k*TAU*1.5), e2=Math.min(1,k/.15,(1-k)/.15);
+      pose.thR=-.7*Math.max(0,a)*e2; pose.zR=-.5*Math.max(0,a)*e2; pose.thL=-.7*Math.max(0,-a)*e2; pose.zL=.5*Math.max(0,-a)*e2;
+      pose.knR=.4*Math.max(0,a)*e2; pose.knL=.4*Math.max(0,-a)*e2; pose.tRoll=.24*a*e2; pose.hipY=-.05*e2; pose.azL=-.7*e2-.07; pose.azR=.7*e2+.07; pose.tTwist=.3*a*e2;
+    } else if(tr.type==='frontflip'){   // сальто вперёд, удар пяткой сверху на выходе
+      pitch=TAU*ss; y+=1.3*w;
+      if(k<.2){const u=k/.2;pose.thL=pose.thR=-1.3*u;pose.knL=pose.knR=1.7*u}
+      else if(k<.5){pose.thL=pose.thR=-1.3;pose.knL=pose.knR=1.7}
+      else if(k<.72){pose.thL=-1.2;pose.knL=1.6;pose.thR=-1.5;pose.knR=0}
+      else{const u=(1-k)/.28;pose.thL=-1.2*u;pose.knL=1.6*u;pose.thR=-1.5*u;pose.knR=0}
+      pose.azL=-1.3*w-.07;pose.azR=1.3*w+.07;pose.aL=pose.aR=0;pose.eL=pose.eR=-.2;pose.tLean=.2*w;
+    } else if(tr.type==='scissors'){    // «ножницы»: в полёте боком ноги меняются местами
+      y+=.8*w; lean=1.35*w;
+      if(k<.4){const u=k/.4;pose.thL=-1.4*u;pose.knL=.3;pose.thR=.5*u;pose.knR=.8*u}
+      else if(k<.66){pose.thL=.45;pose.knL=.7;pose.thR=-1.7;pose.knR=0}
+      else{const u=(1-k)/.34;pose.thL=.45*u;pose.knL=.7*u;pose.thR=-1.7*u;pose.knR=0}
+      pose.azL=-1.6*w-.07;pose.azR=1.3*w+.07;pose.aL=pose.aR=0;pose.tLean=-.15*w;
+    } else if(tr.type==='spin2'){       // двойной разворот в прыжке
+      g.rotation.y=tr.ry0+2*TAU*ss; y+=.5*w;
+      pose.azL=-.55*w-.07;pose.azR=.55*w+.07;pose.eL=pose.eR=-1.2*w-.18;pose.aL=pose.aR=0;pose.thL=pose.thR=-.5*w;pose.knL=pose.knR=1.0*w;
+    } else if(tr.type==='nolook'){      // пас не глядя: голова и рука в другую сторону
+      pose.hy=1.15*w; pose.azL=-1.5*w-.07; pose.aL=0;
     }
     if(k>=1) p.trick=null;
   }
   // разминка и жесты, пока игра ждёт выбора: во время вопроса и перед пасом или ударом
-  const waiting=G.phase!=='match'||G.frozen||!!G.pick, own=ball.owner===p&&!ball.held;
+  const waiting=(G.phase!=='match'&&!G.demo)||G.frozen||!!G.pick, own=ball.owner===p&&!ball.held;
   if(!waiting||p.run||tr||p.kickT>0||p.dive||p.armsUp||p.hug||p.sad||(ball.held&&ball.owner===p)){
     p.idle=null; if(!waiting) p.idleAt=G.ui+1+Math.random()*3.5;
   } else if(!p.idle&&!p.moving&&!reduced&&G.ui>p.idleAt){
@@ -1556,12 +1701,13 @@ function updPlayer(p,dt){
     const pv=(v,d)=>v==null?d:v;
     thL=pv(pose.thL,thL);thR=pv(pose.thR,thR);knL=pv(pose.knL,knL);knR=pv(pose.knR,knR);
     aL=pv(pose.aL,aL);aR=pv(pose.aR,aR);azL=pv(pose.azL,azL);azR=pv(pose.azR,azR);eL=pv(pose.eL,eL);eR=pv(pose.eR,eR);
-    tLean=pv(pose.tLean,tLean);zL=zR=0;tTwist=pv(pose.tTwist,0);hipY=pv(pose.hipY,hipY);tRoll=pv(pose.tRoll,0);
+    tLean=pv(pose.tLean,tLean);zL=pv(pose.zL,0);zR=pv(pose.zR,0);tTwist=pv(pose.tTwist,0);hipY=pv(pose.hipY,hipY);tRoll=pv(pose.tRoll,0);
   }
   // голова следит за мячом
   let hy=0;
   if(!p.sad&&!(p.run&&p.moving)&&ball.owner!==p){hy=Math.atan2(ball.x-p.x,ball.z-p.z)-ry;hy=clamp(Math.atan2(Math.sin(hy),Math.cos(hy)),-1.1,1.1)}
   if(ball.owner===p&&!ball.held) headX=.16;
+  if(pose&&pose.hy!=null) hy=pose.hy;
 
   const e=Math.min(1,dt*20), ez=(o,k,v)=>{o.rotation[k]+=(v-o.rotation[k])*e};
   ez(m.legL,'x',thL); ez(m.legR,'x',thR); ez(m.legL,'z',zL); ez(m.legR,'z',zR);
@@ -1638,6 +1784,7 @@ function updCamera(dt){
   G.cineS=(G.cineS||0)+((G.cine?1:0)-(G.cineS||0))*Math.min(1,dt*4.5);
   const cs=G.cineS, zm=1-.45*cs;
   if(G.phase==='match'){fx=clamp(ball.x+G.lookS*3.5*(1-.5*cs),-14.5-3*cs,14.5+3*cs);fz=ball.z*(.55+.35*cs)}
+  else if(G.demo){fx=clamp(ball.x*.7,-10,10);fz=ball.z*.4}
   else{fx=Math.sin(G.ui*.13)*7;fz=0}
   const e=Math.min(1,dt*(3+3*cs));
   camT.x+=(fx-camT.x)*e; camT.z+=(fz-camT.z)*e;
@@ -1653,6 +1800,13 @@ function updCamera(dt){
     const az=Math.atan2(ox,oz)+orb.ys*w, el=clamp(Math.atan2(oy,r)+orb.ps*w,.12,1.25);
     camera.position.set(lx+Math.sin(az)*Math.cos(el)*len, ly+Math.sin(el)*len, lz+Math.cos(az)*Math.cos(el)*len);
   }
+  // если повёрнутая камера оказалась внутри дерева или дома — прячем его, чтобы не закрывал поле
+  { const c=camera.position, dx=lx-c.x, dy=ly-c.y, dz=lz-c.z;       // проверяем луч от камеры до места игры
+    for(const q of occl){
+      let hit=false;
+      for(let i=0;i<8&&!hit;i++){const t=i*.11, x=c.x+dx*t, y=c.y+dy*t, z=c.z+dz*t; hit=x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y<q.y1}
+      q.o.visible=!hit;
+    } }
   camera.lookAt(lx,ly,lz);
   sun.position.set(camT.x-16,19,camT.z+3); sun.target.position.set(camT.x,0,camT.z);
 }
@@ -1694,6 +1848,8 @@ function updHints(){
 }
 function update(dt){
   G.ui+=dt;
+  { const sup=!G.frozen&&!G.demo&&G.phase==='match'&&G.slow<.26;      // суперзамедление: звук и рамка
+    if(sup!==!!G.sup){ G.sup=sup; app.classList.toggle('super',sup); if(sup) sfx.slowIn(); else sfx.slowOut(); } }
   if(!G.frozen){
     dt*=G.slow;
     G.t+=dt;
@@ -1873,7 +2029,10 @@ function draw(kind,list){
 }
 function cine(on){ G.cine=!!on&&!reduced; app.classList.toggle('cine',G.cine) }
 const TRICKS={bicycle:'Удар через себя!',volley:'Удар с лёту!',spin:'Удар с разворота!',curve:'Кручёный удар!',power:'Пушечный удар!',
-  heel:'Пас пяткой!',lob:'Пас верхом!',spinpass:'Пас с разворота!'};
+  frontflip:'Удар в сальто вперёд!',scissors:'Удар ножницами!',spin2:'Удар с двойного разворота!',bicyclepass:'Пас через себя!',headpass:'Пас головой!',
+  scorpion:'Удар скорпиона!',header:'Удар головой в прыжке!',rabona:'Удар рабоной!',chip:'Удар парашютом!',
+  heel:'Пас пяткой!',lob:'Пас верхом!',spinpass:'Пас с разворота!',rabonapass:'Пас рабоной!',rainbow:'Радуга!',nolook:'Пас не глядя!',feint:'Финт и пас!',outside:'Пас шведкой!'};
+const SHOT_TRICKS=['bicycle','volley','spin','curve','power','scorpion','header','rabona','chip','frontflip','scissors','spin2'], PASS_TRICKS=['heel','lob','spinpass','rabonapass','rainbow','nolook','feint','outside','bicyclepass','headpass'];
 /* Разыгрывает трюк до момента удара по мячу и возвращает параметры полёта. */
 async function trickShot(h,name,tz,top){
   const o={dur:.45,arc:top?.5:.1,slow:.4,bend:0,spin:0};
@@ -1884,21 +2043,70 @@ async function trickShot(h,name,tz,top){
     ballTo(h.x+.4,h.z,{dur:.62,arc:.55,h1:1.8});
     h.look={x:h.x-6,z:h.z};
     await sleep(.36);
-    G.slow=.3; h.trick={type:'bicycle',t:0,dur:.8};
+    G.slow=.14; h.trick={type:'bicycle',t:0,dur:.8};
     await sleep(.27);
-    sfx.shot(); o.arc=top?.2:0; o.dur=.5; o.slow=.3;
+    sfx.shot(); o.arc=top?.2:0; o.dur=.5; o.slow=.2;
   } else if(name==='volley'){
     // подбрасывает мяч перед собой и бьёт с лёту в прыжке
     h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
     ballTo(h.x+.85,h.z,{dur:.55,arc:.45,h1:.95});
     await sleep(.3);
-    G.slow=.35; h.trick={type:'volley',t:0,dur:.6};
+    G.slow=.2; h.trick={type:'volley',t:0,dur:.6};
     await sleep(.26);
-    sfx.shot(); o.arc=top?.3:0; o.slow=.35;
+    sfx.shot(); o.arc=top?.3:0; o.slow=.25;
   } else if(name==='spin'){
     ball.owner=null; h.trick={type:'spin',t:0,dur:.5};
     await sleep(.5);
     G.slow=.45; await kickBy(h,HX,tz,true);
+  } else if(name==='scorpion'){
+    // подбрасывает мяч за спину, ныряет вперёд и бьёт пятками
+    h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
+    ballTo(h.x-.15,h.z,{dur:.62,arc:.5,h1:1.45});
+    await sleep(.36);
+    G.slow=.15; h.trick={type:'scorpion',t:0,dur:.8};
+    await sleep(.34);
+    sfx.shot(); o.arc=top?.25:0; o.dur=.5; o.slow=.2;
+  } else if(name==='header'){
+    // подбрасывает мяч перед собой и бьёт головой в прыжке
+    h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
+    ballTo(h.x+1.05,h.z,{dur:.56,arc:.5,h1:1.05});
+    await sleep(.32);
+    G.slow=.18; h.trick={type:'header',t:0,dur:.66};
+    await sleep(.3);
+    sfx.shot(); o.arc=top?.25:0; o.slow=.24;
+  } else if(name==='frontflip'){
+    // подбрасывает мяч вперёд и в сальто вперёд бьёт по нему пяткой сверху
+    h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
+    ballTo(h.x+1,h.z,{dur:.6,arc:.5,h1:1.25});
+    await sleep(.3);
+    G.slow=.16; h.trick={type:'frontflip',t:0,dur:.8};
+    await sleep(.46);
+    sfx.shot(); o.arc=top?.2:0; o.dur=.5; o.slow=.2;
+  } else if(name==='scissors'){
+    // подбрасывает мяч и бьёт «ножницами» в полёте боком
+    h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
+    ballTo(h.x+.85,h.z,{dur:.55,arc:.45,h1:1.15});
+    await sleep(.3);
+    G.slow=.16; h.trick={type:'scissors',t:0,dur:.7};
+    await sleep(.34);
+    sfx.shot(); o.arc=top?.3:0; o.slow=.22;
+  } else if(name==='spin2'){
+    ball.owner=null; G.slow=.45; h.trick={type:'spin2',t:0,dur:.8};
+    await sleep(.8);
+    G.slow=.22; await kickBy(h,HX,tz,true);
+    o.dur=.36; o.slow=.22;
+  } else if(name==='rabona'){
+    ball.owner=null; h.look={x:HX,z:tz}; await sleep(.15);
+    G.slow=.45; h.trick={type:'rabona',t:0,dur:.56};
+    await sleep(.3);
+    sfx.shot(); puff(ball.x,ball.z,5);
+    o.dur=.62; o.arc=top?.5:.12; o.bend=-Math.sign(tz)*1.3; o.spin=22; o.slow=.36;
+  } else if(name==='chip'){
+    // финт, а потом мягкий удар «парашютом» над вратарём
+    ball.owner=null; h.look={x:HX,z:tz}; h.trick={type:'stepover',t:0,dur:.62};
+    await sleep(.62);
+    G.slow=.5; await kickBy(h,HX,tz,false);
+    o.dur=1.05; o.arc=1.35; o.slow=.42;
   } else if(name==='curve'){
     G.slow=.5; await kickBy(h,HX,tz,true);
     o.dur=.7; o.arc=top?.6:.15; o.bend=Math.sign(tz)*2.1; o.spin=28; o.slow=.36;
@@ -1913,6 +2121,46 @@ async function trickShot(h,name,tz,top){
   }
   return o;
 }
+/* Пока открыто меню, на поле идёт живая игра: пасы, финты, отборы — но без ударов по воротам. */
+async function runDemo(){
+  if(reduced) return;
+  const gen=G.gen; G.demo=true;
+  resetAttack(); arrange();
+  const rivals=()=>[...T.them.m,T.them.press];
+  let team='us', h=T.us.att[1], n=0;
+  ball.owner=h; ball.held=false;
+  for(const p of [...T.us.att,...rivals()]){p.wob=false;p.look=null}
+  const rnd=(a,b)=>a+Math.random()*(b-a), alive=()=>gen===G.gen&&G.phase==='title';
+  while(alive()){
+    const mine=(team==='us'?T.us.att:rivals()), mates=mine.filter(p=>p!==h), foes=team==='us'?rivals():T.us.att, dir=team==='us'?1:-1;
+    for(const p of mates){p.speed=5;p.ax=clamp(p.x+dir*rnd(.5,3)+rnd(-2,2),-13,13);p.az=clamp(p.z+rnd(-3.5,3.5),-9.5,9.5)}
+    foes.forEach((p,i)=>{
+      if(i===n%foes.length){const d=Math.hypot(h.x-p.x,h.z-p.z)||1;p.speed=6;p.ax=h.x-(h.x-p.x)/d*1.7;p.az=h.z-(h.z-p.z)/d*1.7}
+      else{p.speed=4;p.ax=clamp(p.x+rnd(-2.5,2.5),-13,13);p.az=clamp(p.z+rnd(-3,3),-9.5,9.5)}
+    });
+    h.speed=4.5; h.ax=clamp(h.x+dir*rnd(1,3),-12,12); h.az=clamp(h.z+rnd(-2.5,2.5),-9,9);
+    await sleep(rnd(1,1.9)); if(!alive()) return;
+    n++;
+    if(n%6===0){                      // отбор: ближайший соперник забирает мяч
+      const f=foes.reduce((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)<Math.hypot(b.x-h.x,b.z-h.z)?a:b);
+      f.speed=8; f.ax=h.x; f.az=h.z; await sleep(.55); if(!alive()) return;
+      ball.owner=f; h=f; team=team==='us'?'them':'us'; continue;
+    }
+    const to=mates[Math.random()*mates.length|0], dist=Math.hypot(to.x-h.x,to.z-h.z);
+    const tk=[null,null,'heel','spin','rabona','rainbow','stepover','nolook'][Math.random()*8|0];
+    let fo={dur:clamp(dist/14,.45,1.1),arc:dist*.03,hop:true};
+    h.ax=h.x; h.az=h.z; to.ax=to.x; to.az=to.z;
+    if(tk==='heel'){ball.owner=null;h.look={x:2*h.x-to.x,z:2*h.z-to.z};await sleep(.32);h.trick={type:'heel',t:0,dur:.4};await sleep(.2)}
+    else if(tk==='spin'||tk==='stepover'){ball.owner=null;h.look={x:to.x,z:to.z};h.trick={type:tk,t:0,dur:.55};await sleep(.55);h.kickT=KICK;await sleep(KICK*.5)}
+    else if(tk==='rabona'||tk==='rainbow'){ball.owner=null;h.look={x:to.x,z:to.z};await sleep(.2);h.trick={type:tk,t:0,dur:.5};await sleep(.25);if(tk==='rainbow')fo={dur:clamp(dist/10,.8,1.3),arc:dist*.26+.5}}
+    else{if(tk)h.trick={type:tk,t:0,dur:.7};h.look={x:to.x,z:to.z};h.kickT=KICK;await sleep(KICK*.5)}
+    if(!alive()) return;
+    puff(ball.x,ball.z,3);
+    await ballTo(to.x,to.z,fo); if(!alive()) return;
+    h.look=null; ball.owner=to; h=to;
+  }
+}
+function restartDemo(){ if(G.phase!=='title') return; G.gen++; timers=[]; ball.fly=null; runDemo() }
 async function kickBy(p,x,z,hard){
   p.look={x,z}; p.kickT=KICK;
   await sleep(KICK*.5);
@@ -1920,7 +2168,7 @@ async function kickBy(p,x,z,hard){
 }
 async function pass(to){
   const h=G.holder, dist=Math.hypot(to.x-h.x,to.z-h.z);
-  const PT=['heel','lob','spinpass'], name=!reduced&&(PT.includes(FORCE)||Math.random()<.5)?draw('pass',PT):null;
+  const PT=PASS_TRICKS, name=!reduced&&(PT.includes(FORCE)||Math.random()<.7)?draw('pass',PT):null;
   let fo={dur:clamp(dist/15,.45,1),arc:dist*.03,hop:true};
   if(name==='heel'){
     // поворачивается спиной к партнёру и отдаёт пяткой
@@ -1937,6 +2185,48 @@ async function pass(to){
     await sleep(.5);
     cine(true); G.slow=.6; await kickBy(h,to.x,to.z);
     fo.trail=true;
+  } else if(name==='rabonapass'){
+    ball.owner=null; h.look={x:to.x,z:to.z}; await sleep(.2);
+    cine(true); G.slow=.55; h.trick={type:'rabona',t:0,dur:.5};
+    await sleep(.27); sfx.kick(); puff(ball.x,ball.z,3);
+    fo.trail=true; fo.hop=false; fo.arc=dist*.06; fo.bend=.9; fo.spin=18;
+  } else if(name==='rainbow'){
+    ball.owner=null; h.look={x:to.x,z:to.z}; await sleep(.2);
+    cine(true); G.slow=.55; h.trick={type:'rainbow',t:0,dur:.5};
+    await sleep(.22); sfx.kick();
+    fo={dur:clamp(dist/10,.8,1.3),arc:dist*.26+.5,trail:true};
+  } else if(name==='nolook'){
+    cine(true); G.slow=.6; h.trick={type:'nolook',t:0,dur:.7};
+    await sleep(.12); await kickBy(h,to.x,to.z);
+    fo.trail=true;
+  } else if(name==='feint'){
+    ball.owner=null; h.look={x:to.x,z:to.z}; cine(true); G.slow=.75; h.trick={type:'stepover',t:0,dur:.66};
+    await sleep(.66);
+    G.slow=.6; await kickBy(h,to.x,to.z);
+    fo.trail=true;
+  } else if(name==='bicyclepass'){
+    // подбрасывает мяч, поворачивается спиной к партнёру и отдаёт в сальто назад
+    const ux=(to.x-h.x)/(dist||1), uz=(to.z-h.z)/(dist||1);
+    h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
+    ballTo(h.x+ux*.4,h.z+uz*.4,{dur:.62,arc:.55,h1:1.8});
+    h.look={x:2*h.x-to.x,z:2*h.z-to.z};
+    await sleep(.36);
+    cine(true); G.slow=.2; h.trick={type:'bicycle',t:0,dur:.8};
+    await sleep(.27); sfx.kick();
+    fo={dur:clamp(dist/10,.7,1.3),arc:dist*.2+.3,trail:true};
+  } else if(name==='headpass'){
+    // подбрасывает мяч и отдаёт головой в прыжке
+    const ux=(to.x-h.x)/(dist||1), uz=(to.z-h.z)/(dist||1);
+    h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
+    ballTo(h.x+ux*1.05,h.z+uz*1.05,{dur:.56,arc:.5,h1:1.05});
+    h.look={x:to.x,z:to.z};
+    await sleep(.32);
+    cine(true); G.slow=.24; h.trick={type:'header',t:0,dur:.66};
+    await sleep(.3); sfx.kick();
+    fo={dur:clamp(dist/13,.5,1.1),arc:dist*.05,trail:true};
+  } else if(name==='outside'){
+    cine(true); G.slow=.55; await kickBy(h,to.x,to.z);
+    fo={dur:clamp(dist/13,.55,1.1),arc:dist*.05,bend:(Math.random()<.5?-1:1)*Math.min(1.8,dist*.16),spin:24,trail:true};
   } else await kickBy(h,to.x,to.z);
   if(name) banner(TRICKS[name],'good',1.5);
   await ballTo(to.x-.5,to.z,fo);
@@ -2021,7 +2311,7 @@ async function rivalAttack(){
 }
 async function goal(kind){
   const h=G.holder, gk=T.them.gk, s=Math.random()<.5?-1:1, top=kind==='top', tz=s*1.7;
-  const name=reduced?null:draw('shot',['bicycle','volley','spin','curve','power']);
+  const name=reduced?null:draw('shot',SHOT_TRICKS);
   const dive=()=>{gk.dive=-s; gk.diveT=0; gk.az=-s*1.5};
   let o={dur:.45,arc:top?.5:.1,slow:.55};
   gk.wob=false; gk.speed=5;
@@ -2096,7 +2386,7 @@ async function runMatch(){
   finish();
 }
 function startMatch(resume){
-  G.gen++; timers=[];
+  G.gen++; timers=[]; G.demo=false; ball.fly=null;
   if(!startMatch.pre) startMatch.pre=QUESTIONS.map(q=>{const i=new Image();i.src='img/'+q.id+'.jpg';return i});
   G.phase='match'; G.frozen=false; app.classList.remove('freeze'); app.classList.add('playing');
   G.attack=resume?resume.attack:0; G.us=resume?resume.us:0; G.them=resume?resume.them:0;
@@ -2134,7 +2424,7 @@ function finish(){
   $('#menu').onclick=()=>{          // назад на стартовый экран: там язык, двор и цвет формы
     G.gen++; timers=[]; G.phase='title'; G.attack=0; G.us=0; G.them=0; G.log=[]; G.frozen=false; orbReset();
     finalEl.hidden=true; hud.hidden=true; titleEl.hidden=false; titleEl.scrollTop=0;
-    buildTeams(); resetAttack(); arrange(); updateHud();
+    buildTeams(); resetAttack(); arrange(); updateHud(); restartDemo();
   };
   $('#again').focus({preventScroll:true});
 }
@@ -2221,7 +2511,7 @@ $('#sound').onclick=()=>{sfx.init();setMuted(!G.muted);prefs.save()};
 $('#music').onclick=()=>{sfx.init();setMusicOff(!G.musicOff);prefs.save()};
 function setKit(id){
   G.kit=KITS.find(k=>k.id===id)||KITS[0];
-  buildTeams(); resetAttack(); arrange(); updateHud();
+  buildTeams(); resetAttack(); arrange(); updateHud(); restartDemo();
 }
 $('#kits').innerHTML=KITS.map(k=>'<span><input type="radio" name="kit" id="kit-'+k.id+'" value="'+k.id+'"><label for="kit-'+k.id+'" title="'+k.name+'" aria-label="'+k.name+'" style="background:linear-gradient('+k.shirt+' 62%,'+k.shorts+' 62%)"></label></span>').join('');
 $('#kits').addEventListener('change',e=>setKit(e.target.value));
@@ -2241,7 +2531,7 @@ function setLang(id,rebuild){
   document.querySelectorAll('[data-ta]').forEach(el=>{el.setAttribute('aria-label',tr(el.dataset.ta))});
   dock.dataset.empty=tr('Игра идёт. Смотри на поле.');
   KITS.forEach(k=>{const l=document.querySelector('label[for="kit-'+k.id+'"]'); if(l){l.title=tr(k.name);l.setAttribute('aria-label',tr(k.name))}});
-  if(rebuild){buildTeams(); resetAttack(); arrange(); updateHud()}
+  if(rebuild){buildTeams(); resetAttack(); arrange(); updateHud(); restartDemo()}
 }
 $('#langs').addEventListener('change',e=>{setLang(e.target.value,true);prefs.save()});
 $('#setup').addEventListener('submit',e=>{
@@ -2263,7 +2553,7 @@ function boot(data){
   $('#kit-'+G.kit.id).checked=true;
   setMuted(!!(data.muted!==undefined?data.muted:p.muted));
   setMusicOff(!!(data.musicOff!==undefined?data.musicOff:p.musicOff));
-  buildScene(); setYard(data.yard||p.yard); layout();
+  buildScene(); buildOccl(); setYard(data.yard||p.yard); layout();
   buildTeams(); resetAttack(); arrange(); updateHud();
   if(data.phase==='match'&&data.attack<CFG.attacks){
     startMatch({attack:data.attack,us:data.us,them:data.them,rivalDone:!!data.rivalDone,log:(data.log||[]).filter(e=>e.a<data.attack||(e.r&&data.rivalDone))});
@@ -2271,6 +2561,7 @@ function boot(data){
     G.us=data.us||0; G.them=data.them||0; G.log=data.log||[]; G.attack=CFG.attacks;
     titleEl.hidden=true; finish();
   }
+  if(G.phase==='title') runDemo();
   requestAnimationFrame(frame);
 }
 new ResizeObserver(layout).observe(app);
