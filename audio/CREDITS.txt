@@ -1,0 +1,15 @@
+Музыка и звуки игры «Честная игра»
+
+music.mp3 — "Carefree", Kevin MacLeod (https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037). Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/ (перекодировано в MP3 112 кбит/с).
+
+Остальные файлы — лицензия CC0 (общественное достояние), обрезаны и выровнены по громкости:
+birds.mp3  — "BIRDS IN COUNTRYSIDE – 2", SamuelGremaud, https://freesound.org/people/SamuelGremaud/sounds/466073/
+kick.mp3   — "Soccer Kick.wav", musita182, https://freesound.org/people/musita182/sounds/261267/
+shot.mp3   — "Soccer Ball Kick", bittermelonheart, https://freesound.org/people/bittermelonheart/sounds/555042/
+net.mp3    — "soccer net", Luisa_Sanchez, https://freesound.org/people/Luisa_Sanchez/sounds/816989/
+catch.mp3  — "BallCatch.wav", ToastHatter, https://freesound.org/people/ToastHatter/sounds/514989/
+cheer.mp3, yes.mp3 — детский возглас, golovlev.sound, https://freesound.org/people/golovlev.sound/sounds/627219/
+ok.mp3     — "correct", ertfelda, https://freesound.org/people/ertfelda/sounds/243701/
+win.mp3    — "Gewonnen2.mp3", Kastenfrosch, https://freesound.org/people/Kastenfrosch/sounds/162458/
+start.mp3  — "Referee whistle sound.wav", Rosa-Orenes256, https://freesound.org/people/Rosa-Orenes256/sounds/538422/
+trap.mp3, step1–3.mp3, pop.mp3, click.mp3, bad.mp3 — наборы Kenney (www.kenney.nl): Impact Sounds, Interface Sounds, UI Audio

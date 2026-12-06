@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Футбольная викторина «Честная игра»</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Солнечный двор: небо, трава, кремовые карточки с тёмно-синим текстом.
+     3D-сцена занимает весь экран, интерфейс лежит поверх мягкими скруглёнными плашками. */
+  --sky-top:#74b9f2;
+  --sky-low:#d6ecfa;
+  --cream:#fbf6e9;
+  --ink:#26335a;
+  --muted:#66728f;
+  --line:#a9bddb;
+  --blue:#3b6fd4;
+  --green:#48a14d;
+  --red:#d6473e;
+  --gold:#ffc83d;
+  --us:#3b6fd4;
+  --font-display:"Nunito","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#e9f1dc;color:var(--ink);font:16px/1.45 var(--font-body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+#app{position:relative;height:100%;overflow:hidden;--stage-h:100%;
+  background:linear-gradient(var(--sky-top),var(--sky-low) 60%) top/100% var(--stage-h) no-repeat,#e9f1dc}
+#game{position:absolute;top:0;left:0;display:block;transition:filter .3s,opacity .35s;touch-action:none;cursor:grab}
+#game.grab{cursor:grabbing}
+#hint{position:absolute;left:12px;top:52px;margin:0;background:rgba(38,51,90,.78);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;pointer-events:none;max-width:calc(100% - 24px)}
+#app.portrait #hint{top:auto;bottom:calc(100% - var(--stage-h) + 8px)}
+#app.freeze #game{filter:brightness(.78) saturate(.8)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;border:3px solid var(--gold);background:var(--cream);color:var(--ink);
+  font-family:var(--font-display);font-weight:900;font-size:15px;line-height:1;padding:6px 11px;border-radius:999px;box-shadow:0 3px 0 rgba(38,51,90,.25);white-space:nowrap}
+.tag:hover,.tag.on{background:var(--gold)}
+.tag.you{pointer-events:none;border-color:#fff;background:var(--us);color:#fff}
+
+#vig{position:absolute;left:0;top:0;width:100%;height:var(--stage-h,100%);pointer-events:none;
+  background:radial-gradient(circle at 10% -6%,rgba(255,246,205,.5),rgba(255,246,205,0) 36%),radial-gradient(ellipse at 50% 45%,rgba(24,46,90,0) 58%,rgba(24,46,90,.2) 100%)}
+/* Счёт */
+#hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:center;pointer-events:none}
+.scorebox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pill{display:flex;align-items:stretch;border-radius:999px;overflow:hidden;box-shadow:0 3px 0 rgba(38,51,90,.25);font-family:var(--font-display);font-weight:900;font-size:clamp(17px,2.6vw,24px);line-height:1}
+.pill .side{display:flex;align-items:center;gap:10px;padding:7px 14px;color:#fff}
+.pill .side small{font-size:.62em;font-weight:800;opacity:.92;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill .us{background:var(--us);padding-left:18px}
+.pill .them{background:var(--red);padding-right:18px}
+.pill .dash{background:#fff;color:var(--ink);display:flex;align-items:center;padding:0 10px}
+.pill b{font-variant-numeric:tabular-nums;min-width:.7em;text-align:center}
+.pips{display:flex;gap:6px}
+.pip{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid #fff}
+.pip.done{background:var(--ink);border-color:var(--ink)}
+.pip.now{background:var(--gold)}
+.toggles{position:absolute;right:0;top:0;display:flex;gap:6px;pointer-events:auto}
+.mini{background:var(--cream);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-family:var(--font-display);font-weight:800;font-size:13px;cursor:pointer;color:var(--ink);box-shadow:0 2px 0 rgba(38,51,90,.18)}
+.mini[aria-pressed="false"]{color:var(--muted);text-decoration:line-through;background:#eee9da}
+#app.portrait #hud{justify-content:flex-start}
+#app.portrait .scorebox{align-items:flex-start}
+#app.portrait .pips{padding-left:14px}
+#app.portrait .pill .side{padding:6px 10px;gap:7px}
+#app.portrait .pill .side small{max-width:5.5em}
+#app.portrait .mini{padding:6px 9px;font-size:12px}
+
+/* Надписи событий */
+#cine{position:absolute;left:0;top:0;width:100%;height:var(--stage-h,100%);pointer-events:none;opacity:0;transition:opacity .28s;
+  background:radial-gradient(ellipse at 50% 58%,rgba(18,24,48,0) 40%,rgba(18,24,48,.58) 100%)}
+#app.cine #cine{opacity:1}
+#banner{position:absolute;left:0;right:0;top:calc(var(--stage-h)*.24);text-align:center;pointer-events:none;font-family:var(--font-display);font-weight:900;opacity:0}
+#banner.show{opacity:1;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+#banner span{display:inline-block;padding:.35em .9em;font-size:clamp(18px,3vw,28px);background:var(--cream);color:var(--ink);border:3px solid var(--line);border-radius:999px;box-shadow:0 4px 0 rgba(38,51,90,.22);max-width:92%}
+#banner.goal span{font-size:clamp(70px,17vw,180px);color:#fff;background:none;border:0;box-shadow:none;padding:0;line-height:1;
+  text-shadow:0 .05em 0 var(--ink),.04em 0 0 var(--ink),-.04em 0 0 var(--ink),0 -.03em 0 var(--ink),0 .1em .12em rgba(38,51,90,.35)}
+#banner.bad span{background:var(--red);color:#fff;border-color:#fff}
+#banner.good span{background:var(--green);color:#fff;border-color:#fff}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Панель выбора и карточка вопроса */
+#dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(820px,calc(100% - 24px));max-height:calc(100% - 84px);overflow-y:auto;border-radius:26px}
+#dock.q-mode{bottom:auto;top:50%;transform:translate(-50%,-46%)}
+#app.portrait #dock,#app.portrait #dock.q-mode{left:0;transform:none;width:100%;top:var(--stage-h);bottom:0;max-height:none;padding:12px 14px 16px;border-radius:0}
+#app.portrait.playing #dock:empty::before{content:attr(data-empty);color:var(--muted)}
+.card{background:var(--cream);border:4px solid var(--line);border-radius:26px;box-shadow:0 6px 0 rgba(38,51,90,.2);padding:16px 20px 18px}
+.choose{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 18px}
+.choose .prompt{margin:0;font-family:var(--font-display);font-weight:900;font-size:clamp(17px,2.2vw,21px);flex:1 1 100%}
+/* кнопки выбора — равные колонки, чтобы раскладка не зависела от длины слов в языке */
+.choose .btns{flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.choose .btn{min-width:0;padding:10px 14px;line-height:1.15}
+.choose .btn>span:last-child{display:flex;flex-direction:column;min-width:0}
+.choose .btn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.portrait .choose .btns{grid-auto-flow:row;grid-template-columns:1fr}
+#app.portrait .choose .btn>span:last-child{flex-direction:row;align-items:baseline;gap:8px}
+#yards{display:grid;grid-template-columns:1fr 1fr}
+#yards label{text-align:center;height:100%;display:grid;place-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:16px;box-shadow:0 4px 0 rgba(38,51,90,.35);padding:11px 18px;font-family:var(--font-display);font-weight:900;font-size:17px;cursor:pointer;text-align:left}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(38,51,90,.35)}
+.btn.alt{background:var(--green)}
+.btn.third{background:#e0661f}
+.btn.primary{background:var(--gold);color:var(--ink)}
+.btn small{font-family:var(--font-body);font-weight:500;opacity:.85;font-size:.8em}
+.key{font-family:var(--font-display);font-weight:900;background:rgba(255,255,255,.28);min-width:22px;height:22px;border-radius:7px;display:inline-grid;place-items:center;font-size:13px;line-height:1}
+@media (hover:none){.key{display:none}}
+
+.q-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.q-head svg{width:38px;height:30px;flex:none}
+.q-head h2{margin:0;font-family:var(--font-display);font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1}
+.q-kind{color:var(--muted);font-weight:600;font-size:14px}
+.q-demo{margin-left:auto;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600}
+.q-sit{margin:0 0 10px;font-size:clamp(17px,2.1vw,20px);line-height:1.4;max-width:66ch;font-weight:500}
+.q-ask{margin:0 0 10px;font-family:var(--font-display);font-weight:900;font-size:17px}
+/* картинка к ситуации: слева от текста, по нажатию раскрывается на всю ширину карточки */
+.q-top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-start}
+.q-top .q-txt{flex:1 1 300px;min-width:0}
+.q-pic{flex:0 0 auto;width:min(32%,210px);padding:0;border:3px solid #fff;border-radius:16px;overflow:hidden;background:#cfe6c0;cursor:zoom-in;
+  box-shadow:0 4px 0 rgba(38,51,90,.2);margin-bottom:8px;line-height:0}
+.q-pic img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.q-pic.big{width:min(100%,66vh);cursor:zoom-out}
+.q-pic:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#app.portrait .q-top{display:block}
+#app.portrait .q-top::after{content:"";display:block;clear:both}
+#app.portrait .q-pic{float:left;width:44%;margin:3px 12px 6px 0}
+#app.portrait .q-pic.big{float:none;width:100%;margin:0 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.opt{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"badge ref" "verse verse";gap:8px 10px;align-items:center;align-content:start;background:#fff;color:var(--ink);
+  border:3px solid var(--blue);border-radius:18px;box-shadow:0 4px 0 rgba(38,51,90,.22);padding:12px 14px;text-align:left;cursor:pointer;position:relative}
+.opt.b{border-color:var(--green)}
+.badge{grid-area:badge;font-family:var(--font-display);font-weight:900;font-size:20px;line-height:1;color:#fff;background:var(--blue);width:36px;height:36px;border-radius:11px;display:grid;place-items:center}
+.opt.b .badge{background:var(--green)}
+.opt .ref{grid-area:ref;font-family:var(--font-display);font-weight:900;font-size:clamp(17px,2.1vw,20px)}
+.opt .verse{grid-area:verse;font-size:clamp(15px,1.9vw,18px);line-height:1.4}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt.right{background:#fff3c9;border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,200,61,.45),0 4px 0 rgba(38,51,90,.22)}
+.opt.wrong{background:#fde3e0;border-color:var(--red)}
+.opt.dim{opacity:.55}
+.opt .mark{position:absolute;top:-12px;right:12px;font-family:var(--font-display);font-weight:900;font-size:13px;padding:3px 10px;border-radius:999px;color:#fff}
+.opt.right .mark{background:var(--green)}
+.opt.wrong .mark{background:var(--red)}
+.q-result{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.q-result .verdict{flex:1 1 100%;margin:0}
+.q-result .go{margin-left:auto}
+/* вывод после ответа: яркая плашка, которую трудно пропустить */
+.moral{flex:1 1 100%;display:flex;gap:12px;align-items:center;background:#2b3a6b;border:3px solid var(--gold);border-radius:18px;padding:12px 16px;
+  box-shadow:0 4px 0 rgba(38,51,90,.18);animation:moral .55s cubic-bezier(.2,1.5,.4,1) both,glow 1.6s ease-in-out .5s 2}
+.moral svg{width:40px;height:40px;flex:none}
+.moral .lab{display:block;font-family:var(--font-display);font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.moral .why{margin:2px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(18px,2.4vw,23px);line-height:1.25;color:#fff;max-width:none}
+@keyframes moral{from{transform:scale(.85) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 4px 0 rgba(38,51,90,.18)}50%{box-shadow:0 4px 0 rgba(38,51,90,.18),0 0 0 7px rgba(255,200,61,.5)}}
+/* кнопка включается не сразу: полоска показывает, сколько осталось */
+.go{position:relative;overflow:hidden}
+.go.wait{cursor:default;color:rgba(38,51,90,.55);background:#f3e3ae}
+.go.wait::before{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;animation:fill var(--wait,2s) linear both;z-index:0}
+.go span{position:relative;z-index:1}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.verdict{margin:0;font-family:var(--font-display);font-weight:900;font-size:19px}
+.verdict.ok{color:#2f7d36}
+.verdict.no{color:#b6362e}
+.why{margin:4px 0 0;max-width:66ch}
+
+/* Заставка и итог */
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(14px,3vw,36px);overflow:auto;
+  background:linear-gradient(90deg,rgba(255,255,255,.82),rgba(255,255,255,.5) 42%,rgba(255,255,255,0) 72%)}
+#app.portrait .overlay{background:rgba(251,246,233,.9)}
+.overlay.solid{background:rgba(38,51,90,.45)}
+.intro{margin-top:auto;max-width:540px;display:flex;flex-direction:column;gap:14px}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.langs label{padding:6px 12px;font-size:13px}
+.eyebrow{margin:0;font-family:var(--font-display);font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-size:14px}
+h1{font-family:var(--font-display);font-weight:900;font-size:clamp(44px,min(9vw,13vh),92px);line-height:.92;margin:0;color:var(--ink);text-wrap:balance}
+.lead{margin:0;font-size:clamp(16px,2vw,19px);max-width:44ch;font-weight:500}
+#setup{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:6px;border:0;padding:0;margin:0;min-width:0}
+.field label,.field legend{font-size:13px;font-weight:600;color:var(--muted);padding:0}
+.field legend{margin-bottom:6px}
+#team-name{background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:600;width:11em;max-width:100%}
+.kits{display:flex;gap:8px}
+.kits input{position:absolute;opacity:0;width:1px;height:1px}
+.kits label{width:36px;height:40px;border:3px solid #fff;border-radius:12px;cursor:pointer;display:block;box-shadow:0 3px 0 rgba(38,51,90,.25)}
+.kits input:checked+label{outline:3px solid var(--ink);outline-offset:2px}
+.kits input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+.yards{display:flex;gap:8px;flex-wrap:wrap}
+.yards input{position:absolute;opacity:0;width:1px;height:1px}
+.yards label{display:block;padding:9px 14px;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-family:var(--font-display);font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 rgba(38,51,90,.18)}
+.yards input:checked+label{border-color:var(--ink);background:var(--gold)}
+.yards input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+#setup .btn{font-size:19px;padding:12px 22px}
+.note{margin:0;font-size:13px;color:var(--muted)}
+.note a{color:inherit}
+.note+.note{margin-top:4px}
+
+.final{margin:auto;width:min(680px,100%);display:flex;flex-direction:column;gap:12px}
+.final h2{margin:0;font-family:var(--font-display);font-weight:900;font-size:clamp(32px,6vw,54px);line-height:1;text-wrap:balance}
+.final-score{font-family:var(--font-display);font-weight:900;font-size:clamp(20px,3.2vw,28px);font-variant-numeric:tabular-nums}
+.final p{margin:0}
+.final h3{margin:8px 0 0;font-size:15px;color:var(--muted);font-weight:600}
+.recap{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.recap li{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:start;background:#fff;border-radius:14px;padding:9px 12px;border-left:6px solid var(--green)}
+.recap li.miss{border-left-color:var(--red)}
+.recap .rmark{font-family:var(--font-display);font-weight:900;font-size:13px;color:#2f7d36;padding-top:2px}
+.recap li.miss .rmark{color:#b6362e}
+.recap b{font-family:var(--font-display);font-weight:900}
+.recap small{display:block;color:var(--muted)}
+.recap .rwhy{display:block;margin-top:3px;font-weight:700;color:var(--ink)}
+#fatal{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--cream);font-weight:600}
+
+/* Низкий экран (телефон на боку): всё компактнее, чтобы кнопка «Начать игру» и оба стиха были видны без прокрутки */
+@media (max-height:480px) and (orientation:landscape){
+  .overlay{padding:10px 16px}
+  .intro{gap:7px;max-width:640px}
+  h1{font-size:clamp(28px,9vh,40px)}
+  .lead{font-size:14px;line-height:1.3;max-width:none}
+  #setup{gap:8px 14px}
+  .field{gap:3px} .field legend{margin-bottom:3px}
+  #team-name{padding:5px 10px;width:9em}
+  .kits label{height:32px;width:32px}
+  .yards label{padding:6px 12px}
+  #setup .btn{font-size:16px;padding:9px 18px}
+  .intro .note{display:none}
+  #dock.q-mode{top:42px;transform:translateX(-50%);max-height:calc(100% - 48px)}
+  .card{padding:9px 14px 10px;border-radius:20px}
+  .q-head{margin-bottom:4px} .q-head h2{font-size:20px} .q-head svg{width:28px;height:22px}
+  .q-pic:not(.big){width:104px}
+  .opt .ref{font-size:15px}
+  .q-sit{font-size:14px!important;line-height:1.3!important;margin:0 0 3px!important} .q-ask{font-size:13px!important;margin:0!important}
+  .opts{gap:8px;margin-top:6px}
+  .opt{padding:7px 10px;gap:4px 8px;border-radius:14px}
+  .badge{width:26px;height:26px;font-size:15px;border-radius:8px}
+  .opt .verse{font-size:13.5px;line-height:1.3}
+  .q-result{margin-top:8px;gap:6px 12px}
+  .moral{padding:7px 12px;border-radius:14px} .moral svg{width:28px;height:28px} .moral .why{font-size:16px}
+  .q-result .verdict{font-size:15px;flex:1 1 60%}
+}
+@media (prefers-reduced-motion:reduce){
+  #game{transition:none}
+  #banner.show{animation:none}
+  .moral{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" data-ta="Двор с футбольным полем" aria-label="Двор с футбольным полем"></canvas>
+  <div id="vig" aria-hidden="true"></div>
+  <div id="cine" aria-hidden="true"></div>
+  <div id="labels"></div>
+  <p id="hint" hidden data-t="Потяни по полю — камера повернётся. Двойное нажатие вернёт вид.">Потяни по полю — камера повернётся. Двойное нажатие вернёт вид.</p>
+
+  <header id="hud" hidden>
+    <div class="scorebox">
+      <div class="pill" aria-live="polite">
+        <span class="side us"><small id="name-us">Комета</small><b id="n-us">0</b></span>
+        <span class="dash">–</span>
+        <span class="side them"><b id="n-them">0</b><small id="name-them">Соседи</small></span>
+      </div>
+      <div class="pips" id="att"></div>
+    </div>
+    <div class="toggles">
+      <button id="music" class="mini" type="button" aria-pressed="true" data-t="Музыка">Музыка</button>
+      <button id="sound" class="mini" type="button" aria-pressed="true" data-t="Звук">Звук</button>
+    </div>
+  </header>
+
+  <div id="banner" aria-live="polite"><span></span></div>
+  <section id="dock" aria-live="polite" data-empty="Игра идёт. Смотри на поле."></section>
+
+  <section id="title" class="overlay">
+    <div class="intro">
+      <div class="top-row"><p class="eyebrow" data-t="Футбольная викторина">Футбольная викторина</p><div class="yards langs" id="langs" role="radiogroup" aria-label="Язык / Мова / Language"><span><input type="radio" name="lang" id="lang-ru" value="ru"><label for="lang-ru" lang="ru">Русский</label></span><span><input type="radio" name="lang" id="lang-uk" value="uk"><label for="lang-uk" lang="uk">Українська</label></span><span><input type="radio" name="lang" id="lang-en" value="en"><label for="lang-en" lang="en">English</label></span></div></div>
+      <h1 data-t="Честная игра">Честная игра</h1>
+      <p class="lead" data-t="Игра во дворе. Перед каждым пасом и ударом появляется вопрос: ситуация из жизни и два библейских принципа. Выбери тот, что здесь важнее, и пас дойдёт, удар станет голом, а вратарь поймает мяч соперников.">Игра во дворе. Перед каждым пасом и ударом появляется вопрос: ситуация из жизни и два библейских принципа. Выбери тот, что здесь важнее, и пас дойдёт, удар станет голом, а вратарь поймает мяч соперников.</p>
+      <form id="setup">
+        <div class="field">
+          <label for="team-name" data-t="Название команды">Название команды</label>
+          <input id="team-name" type="text" maxlength="12" value="Комета" autocomplete="off">
+        </div>
+        <fieldset class="field">
+          <legend data-t="Цвет формы">Цвет формы</legend>
+          <div class="kits" id="kits"></div>
+        </fieldset>
+        <fieldset class="field wide">
+          <legend data-t="Поле">Поле</legend>
+          <div class="yards" id="yards">
+            <span><input type="radio" name="yard" id="yard-village" value="village"><label for="yard-village" data-t="Деревенский двор">Деревенский двор</label></span>
+            <span><input type="radio" name="yard" id="yard-city" value="city"><label for="yard-city" data-t="Двор у многоэтажек">Двор у многоэтажек</label></span>
+          </div>
+        </fieldset>
+        <button class="btn primary" type="submit" data-t="Начать игру">Начать игру</button>
+      </form>
+      <p class="note" id="credits"><span data-t="Музыка: «Carefree», Кевин Маклауд (">Музыка: «Carefree», Кевин Маклауд (</span><a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a><span data-t="), лицензия ">), лицензия </span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><span data-t=". Звуки: freesound.org и kenney.nl (CC0).">. Звуки: freesound.org и kenney.nl (CC0).</span></p>
+    </div>
+  </section>
+
+  <section id="final" class="overlay solid" hidden></section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ───────────── Настройки матча ───────────── */
+const CFG = {
+  attacks: 4,          // сколько наших атак в матче
+  passes: 2,           // сколько пасов перед ударом (1–3)
+  rivalAttackBefore: 2, // перед какой нашей атакой (счёт с нуля) атакуют соперники; -1 — никогда
+  rivalName: 'Соседи'
+};
+
+/* ───────────── Вопросы ─────────────
+   situation — текст ситуации; options — два принципа:
+   ref — библейская ссылка, text — краткий пересказ принципа;
+   correct — номер более важного принципа (0 или 1); why — объяснение после ответа;
+   title — подпись в итогах матча.
+   Вопросы звучат в том порядке, в каком стоят в этом списке. */
+const QUESTIONS = [
+  { id:'fall', title:'Друг упал и плачет',
+    situation:'Ты ведёшь мяч к воротам. Твой друг пытается тебя остановить, поскальзывается, сильно ударяется головой о землю и плачет. До ворот остаётся несколько шагов.',
+    options:[
+      {ref:'Галатам 6:2', text:'Поддерживай тех, кому тяжело.'},
+      {ref:'1 Коринфянам 9:24', text:'Стремись к цели, как спортсмен на соревновании.'}],
+    correct:0, why:'Другу больно, и это важнее гола. Остановиться и помочь значит разделить его трудность.' },
+  { id:'hand', title:'Гол после игры рукой',
+    situation:'Мяч попал тебе в руку, и после этого ты забил. Никто не заметил, и ребята спрашивают тебя: «Рука была?»',
+    options:[
+      {ref:'Эфесянам 4:25', text:'Будь честен с окружающими.'},
+      {ref:'Притчи 21:14', text:'Скрытый подарок может смягчить чей-то гнев.'}],
+    correct:0, why:'Гол, добытый обманом, не радует. Сказать правду труднее, но честнее.' },
+  { id:'insult', title:'Соперник обозвал',
+    situation:'Соперник грубо толкнул тебя и ещё обозвал. Внутри всё кипит, хочется ответить ему тем же.',
+    options:[
+      {ref:'Притчи 15:1', text:'Ответь спокойно, чтобы не разжигать ссору.'},
+      {ref:'Экклезиаст 9:10', text:'Вкладывай силы в то, за что взялся.'}],
+    correct:0, why:'Грубость в ответ только разжигает ссору. Спокойное слово её гасит.' },
+  { id:'penalty', title:'Товарищ не забил пенальти',
+    situation:'Твой товарищ не забил решающий пенальти, и команда проиграла. Все на него злятся, а он сидит один и молчит.',
+    options:[
+      {ref:'Эфесянам 4:32', text:'Будь добрым, сочувствуй и умей прощать.'},
+      {ref:'Луки 17:3', text:'Скажи другу прямо, если он поступил неправильно.'}],
+    correct:0, why:'Ошибиться может каждый. Доброе слово сейчас нужнее, чем упрёки.' },
+  { id:'newbie', title:'Новенькому не дают пас',
+    situation:'В команде новенький. Он играет слабее, и ему никто не пасует. Сейчас он открыт, а ты можешь пробить сам.',
+    options:[
+      {ref:'Филиппийцам 2:4', text:'Замечай, что нужно другим людям.'},
+      {ref:'Луки 16:9', text:'Используй своё имущество, чтобы приобретать друзей.'}],
+    correct:0, why:'Команда сильнее, когда каждый думает не только о своих голах.' },
+  { id:'brag', title:'Три гола и желание хвастаться',
+    situation:'Ты забил три гола, и вы победили. После игры так и тянет сказать, что команда выиграла только благодаря тебе.',
+    options:[
+      {ref:'Притчи 27:2', text:'Пусть твои успехи замечают другие. Сам не хвастайся.'},
+      {ref:'Притчи 17:22', text:'Радость может придать сил.'}],
+    correct:0, why:'Радоваться победе хорошо. Хвалить самого себя — уже лишнее.' },
+  { id:'home', title:'Мама просила быть к шести',
+    situation:'Мама просила вернуться домой к шести. Счёт ничейный, игра в разгаре, и друзья уговаривают остаться ещё на полчаса.',
+    options:[
+      {ref:'Эфесянам 6:1', text:'Слушайся родителей. Так правильно поступать.'},
+      {ref:'Притчи 17:17', text:'Будь верен другу и поддерживай его в беде.'}],
+    correct:0, why:'Настоящие друзья поймут. Слово, данное маме, важнее ничейного счёта.' },
+  { id:'mock', title:'Друзья дразнят вратаря',
+    situation:'Вратарь соперников пропустил нелепый гол. Твои друзья начинают его передразнивать и зовут тебя присоединиться.',
+    options:[
+      {ref:'Матфея 7:12', text:'Делай для других то, чего сам ждёшь от них.'},
+      {ref:'Экклезиаст 3:4', text:'В жизни есть место и слезам, и смеху.'}],
+    correct:0, why:'Представь себя на его месте. Тебе бы хотелось, чтобы над тобой смеялись?' },
+  { id:'gloves', title:'Чужие перчатки на скамейке',
+    situation:'После игры ты находишь на скамейке чужие новые вратарские перчатки. Вокруг никого, а тебе как раз нужны такие.',
+    options:[
+      {ref:'Исход 20:15', text:'Не бери то, что принадлежит другому.'},
+      {ref:'Матфея 7:7', text:'Продолжай просить и искать, даже если ответ приходит не сразу.'}],
+    correct:0, why:'Найденная вещь остаётся чужой. Правильно найти хозяина и вернуть её.' },
+  { id:'quit', title:'Проиграли 0:5',
+    situation:'Вы проиграли 0:5. Хочется всё бросить и больше никогда не выходить играть.',
+    options:[
+      {ref:'Галатам 5:26', text:'Не дразни других ради соперничества и не завидуй их успехам.'},
+      {ref:'Экклезиаст 3:12', text:'Радуйся жизни и делай добро.'}],
+    correct:0, why:'Отдых должен приносить радость, но важнее не доказывать, что ты лучше других.' },
+  { id:'bench', title:'Друга выбрали первым',
+    situation:'Во дворе делятся на команды. Твоего друга выбирают первым, все его хвалят, а тебя берут последним. Тебе обидно.',
+    options:[
+      {ref:'Псалом 133:1', text:'Береги единство с теми, кто рядом.'},
+      {ref:'Левит 19:15', text:'Решай спор беспристрастно.'}],
+    correct:0, why:'В вопросах, где не нарушаются Божьи нормы, лучше сохранять мир.' },
+  { id:'revenge', title:'Шанс отомстить',
+    situation:'Соперник нарочно ударил тебя по ногам, и никто этого не увидел. Через минуту у тебя появляется шанс так же ударить его.',
+    options:[
+      {ref:'Римлянам 12:21', text:'На плохой поступок отвечай добром.'},
+      {ref:'Исход 21:24', text:'В древнем законе наказание должно было соответствовать ущербу.'}],
+    correct:0, why:'Ответить ударом на удар легко. Удержаться и порадовать Иегову — вот настоящая сила.' },
+  { id:'small', title:'Младший просится в игру',
+    situation:'Во двор пришёл мальчик помладше и просится в игру. Ребята говорят: «Он маленький, будет только мешать».',
+    options:[
+      {ref:'Римлянам 15:7', text:'Принимай других тепло, следуя примеру Христа.'},
+      {ref:'1 Коринфянам 14:20', text:'Рассуждай зрело и держись подальше от зла.'}],
+    correct:0, why:'Игра пройдёт, а друзья останутся.' },
+  { id:'argue', title:'Спор из-за гола',
+    situation:'Вы спорите с соперниками, был гол или мяч прошёл мимо. Никто не уступает, игра остановилась, все кричат.',
+    options:[
+      {ref:'Римлянам 15:1', text:'Если у тебя больше сил, помогай тем, кому тяжело.'},
+      {ref:'Притчи 28:1', text:'Честный человек может действовать смело.'}],
+    correct:0, why:'Если ты умелее других, тогда помогай неопытным тоже получать радость от игры.' }
+];
+/* ───────────── Українська версія ─────────────
+   Варіанти відповідей стисло передають зміст біблійних принципів.
+   Ключ — id запитання; порядок варіантів той самий, що й у QUESTIONS. */
+const QUESTIONS_UK = {
+  fall:{ title:'Друг упав і плаче',
+    situation:'Ти ведеш м’яч до воріт. Твій друг намагається тебе зупинити, послизається, сильно вдаряється головою об землю і плаче. До воріт залишається кілька кроків.',
+    options:[
+      {ref:'Галатів 6:2', text:'Підтримуй тих, кому важко.'},
+      {ref:'1 Коринфян 9:24', text:'Іди до мети, як спортсмен на змаганнях.'}],
+    why:'Другові боляче, і це важливіше за гол. Зупинитися й допомогти означає розділити його труднощі.' },
+  hand:{ title:'Гол після гри рукою',
+    situation:'М’яч влучив тобі в руку, і після цього ти забив. Ніхто не помітив, і хлопці питають тебе: «Рука була?»',
+    options:[
+      {ref:'Ефесян 4:25', text:'Будь чесним з іншими.'},
+      {ref:'Прислів’я 21:14', text:'Таємний подарунок може пом’якшити чийсь гнів.'}],
+    why:'Гол, здобутий обманом, не тішить. Сказати правду важче, але чесніше.' },
+  insult:{ title:'Суперник образив тебе',
+    situation:'Суперник грубо штовхнув тебе та ще й обізвав. Усередині все кипить, хочеться відповісти йому тим самим.',
+    options:[
+      {ref:'Прислів’я 15:1', text:'Відповідай спокійно, щоб не розпалювати сварку.'},
+      {ref:'Екклезіаста 9:10', text:'Докладай зусиль до того, за що взявся.'}],
+    why:'Грубість у відповідь лише розпалює сварку. Спокійне слово її гасить.' },
+  penalty:{ title:'Товариш не забив пенальті',
+    situation:'Твій товариш не забив вирішальний пенальті, і команда програла. Усі на нього зляться, а він сидить сам і мовчить.',
+    options:[
+      {ref:'Ефесян 4:32', text:'Будь добрим, співчувай і вмій прощати.'},
+      {ref:'Луки 17:3', text:'Скажи другові прямо, якщо він вчинив неправильно.'}],
+    why:'Помилитися може кожен. Добре слово зараз потрібніше, ніж докори.' },
+  newbie:{ title:'Новачку не дають пас',
+    situation:'У команді новачок. Він грає слабше, і йому ніхто не пасує. Зараз він відкритий, а ти можеш пробити сам.',
+    options:[
+      {ref:'Філіппійців 2:4', text:'Помічай, чого потребують інші.'},
+      {ref:'Луки 16:9', text:'Використовуй те, що маєш, щоб здобувати друзів.'}],
+    why:'Команда сильніша, коли кожен думає не лише про власні голи.' },
+  brag:{ title:'Три голи і бажання похвалитися',
+    situation:'Ти забив три голи, і ви перемогли. Після гри так і кортить сказати, що команда виграла тільки завдяки тобі.',
+    options:[
+      {ref:'Прислів’я 27:2', text:'Нехай твої успіхи помічають інші. Сам не хвалися.'},
+      {ref:'Прислів’я 17:22', text:'Радість може додавати сил.'}],
+    why:'Радіти перемозі добре. Хвалити самого себе — вже зайве.' },
+  home:{ title:'Мама просила повернутися до шостої',
+    situation:'Мама просила повернутися додому до шостої. Рахунок нічийний, гра в розпалі, і друзі вмовляють залишитися ще на пів години.',
+    options:[
+      {ref:'Ефесян 6:1', text:'Слухайся батьків. Так правильно робити.'},
+      {ref:'Прислів’я 17:17', text:'Будь відданим другом і підтримуй у біді.'}],
+    why:'Справжні друзі зрозуміють. Слово, дане мамі, важливіше за нічийний рахунок.' },
+  mock:{ title:'Друзі дражнять воротаря',
+    situation:'Воротар суперників пропустив безглуздий гол. Твої друзі починають його передражнювати й кличуть тебе приєднатися.',
+    options:[
+      {ref:'Матвія 7:12', text:'Роби для інших те, чого сам чекаєш від них.'},
+      {ref:'Екклезіаста 3:4', text:'У житті є місце і сльозам, і сміху.'}],
+    why:'Уяви себе на його місці. Тобі б хотілося, щоб з тебе сміялися?' },
+  gloves:{ title:'Чужі рукавички на лавці',
+    situation:'Після гри ти знаходиш на лавці чужі нові воротарські рукавички. Навколо нікого, а тобі якраз потрібні такі.',
+    options:[
+      {ref:'Вихід 20:15', text:'Не бери того, що належить іншому.'},
+      {ref:'Матвія 7:7', text:'Далі проси й шукай, навіть якщо відповідь приходить не одразу.'}],
+    why:'Знайдена річ залишається чужою. Правильно знайти власника й повернути її.' },
+  quit:{ title:'Програли 0:5',
+    situation:'Ви програли 0:5. Хочеться все кинути й більше ніколи не виходити грати.',
+    options:[
+      {ref:'Галатів 5:26', text:'Не зачіпай інших заради суперництва й не заздри їхнім успіхам.'},
+      {ref:'Екклезіаста 3:12', text:'Радій життю і роби добро.'}],
+    why:'Відпочинок має приносити радість, але важливіше не доводити, що ти кращий за інших.' },
+  bench:{ title:'Друга вибрали першим',
+    situation:'У дворі діляться на команди. Твого друга вибирають першим, усі його хвалять, а тебе беруть останнім. Тобі прикро.',
+    options:[
+      {ref:'Псалом 133:1', text:'Бережи єдність з тими, хто поруч.'},
+      {ref:'Левіт 19:15', text:'Вирішуй суперечку без упереджень.'}],
+    why:'У питаннях, де не порушуються Божі норми, краще зберігати мир.' },
+  revenge:{ title:'Шанс помститися',
+    situation:'Суперник навмисно вдарив тебе по ногах, і ніхто цього не побачив. За хвилину в тебе з’являється шанс так само вдарити його.',
+    options:[
+      {ref:'Римлян 12:21', text:'На поганий вчинок відповідай добром.'},
+      {ref:'Вихід 21:24', text:'За давнім законом покарання мало відповідати шкоді.'}],
+    why:'Відповісти ударом на удар легко. Стриматися й порадувати Єгову — ось справжня сила.' },
+  small:{ title:'Молодший проситься до гри',
+    situation:'У двір прийшов молодший хлопчик і проситься до гри. Хлопці кажуть: «Він малий, тільки заважатиме».',
+    options:[
+      {ref:'Римлян 15:7', text:'Приймай інших тепло, наслідуючи Христа.'},
+      {ref:'1 Коринфян 14:20', text:'Міркуй зріло і тримайся подалі від зла.'}],
+    why:'Гра мине, а друзі залишаться.' },
+  argue:{ title:'Суперечка через гол',
+    situation:'Ви сперечаєтеся із суперниками, чи був гол, чи м’яч пройшов повз ворота. Ніхто не поступається, гра зупинилася, усі кричать.',
+    options:[
+      {ref:'Римлян 15:1', text:'Якщо маєш більше сил, допомагай тим, кому важко.'},
+      {ref:'Прислів’я 28:1', text:'Чесна людина може діяти сміливо.'}],
+    why:'Якщо ти вправніший за інших, допомагай недосвідченим теж отримувати радість від гри.' }
+};
+/* Тексти інтерфейсу: російський рядок → український. tr() повертає переклад, якщо вибрано українську. */
+const UK = {
+  'Футбольная викторина «Честная игра»':'Футбольна вікторина «Чесна гра»',
+  'Футбольная викторина':'Футбольна вікторина', 'Честная игра':'Чесна гра',
+  'Игра во дворе. Перед каждым пасом и ударом появляется вопрос: ситуация из жизни и два библейских принципа. Выбери тот, что здесь важнее, и пас дойдёт, удар станет голом, а вратарь поймает мяч соперников.':
+    'Гра у дворі. Перед кожним пасом і ударом з’являється запитання: ситуація з життя і два біблійні принципи. Вибери той, що тут важливіший, і пас дійде, удар стане голом, а воротар зловить м’яч суперників.',
+  'Название команды':'Назва команди', 'Цвет формы':'Колір форми', 'Поле':'Поле',
+  'Деревенский двор':'Сільський двір', 'Двор у многоэтажек':'Двір біля багатоповерхівок', 'Начать игру':'Почати гру',
+  'Музыка: «Carefree», Кевин Маклауд (':'Музика: «Carefree», Кевін Маклауд (', '), лицензия ':'), ліцензія ', '. Звуки: freesound.org и kenney.nl (CC0).':'. Звуки: freesound.org і kenney.nl (CC0).',
+  'Музыка':'Музика', 'Звук':'Звук', 'Соседи':'Сусіди', 'Комета':'Комета',
+  'Игра идёт. Смотри на поле.':'Гра триває. Дивися на поле.', 'Двор с футбольным полем':'Двір із футбольним полем',
+  'Синяя':'Синя', 'Зелёная':'Зелена', 'Оранжевая':'Помаранчева', 'Фиолетовая':'Фіолетова',
+  'Атака {0} из {1}':'Атака {0} з {1}',
+  'рядом':'поруч', 'на левом краю':'на лівому краю', 'слева':'ліворуч', 'на правом краю':'на правому краю', 'справа':'праворуч',
+  'Мяч у {0}. Кому отдашь пас?':'М’яч у {0}. Кому віддаси пас?', '{0} перед воротами. Как пробьёшь?':'{0} перед воротами. Як проб’єш?',
+  'Удар низом':'Удар низом', 'Удар под перекладину':'Удар під поперечину',
+  'Вопрос':'Запитання', 'перед пасом':'перед пасом', 'перед ударом':'перед ударом', 'бьют соперники':'б’ють суперники', 'пример':'приклад',
+  'Картинка к ситуации: увеличить или уменьшить':'Малюнок до ситуації: збільшити або зменшити',
+  'Какой принцип здесь важнее?':'Який принцип тут важливіший?', 'Вывод':'Висновок', 'Смотреть момент':'Дивитися момент',
+  'Важнее здесь':'Важливіше тут', 'Не сейчас':'Не зараз',
+  'Верно! Пас дойдёт до друга.':'Правильно! Пас дійде до друга.', 'Соперник перехватит мяч.':'Суперник перехопить м’яч.',
+  'Верно! Удар будет точным.':'Правильно! Удар буде точним.', 'Вратарь поймает мяч.':'Воротар зловить м’яч.',
+  'Верно! Наш вратарь поймает мяч.':'Правильно! Наш воротар зловить м’яч.', 'Соперник забьёт.':'Суперник заб’є.',
+  'Здесь важнее другой принцип. ':'Тут важливіший інший принцип. ',
+  'Удар через себя!':'Удар через себе!', 'Удар с лёту!':'Удар з льоту!', 'Удар с разворота!':'Удар з розвороту!', 'Кручёный удар!':'Кручений удар!', 'Пушечный удар!':'Гарматний удар!',
+  'Пас пяткой!':'Пас п’ятою!', 'Пас верхом!':'Пас верхом!', 'Пас с разворота!':'Пас з розвороту!',
+  'Серия: {0} подряд!':'Серія: {0} поспіль!', 'Точный пас!':'Точний пас!', 'Перехват!':'Перехоплення!',
+  'Вратарь поймал мяч!':'Воротар зловив м’яч!', 'Вратарь поймал мяч':'Воротар зловив м’яч', 'Гол соперников':'Гол суперників', 'Атакуют {0}':'Атакують {0}', 'ГОЛ!':'ГОЛ!',
+  'Победа!':'Перемога!', 'Ничья':'Нічия', 'Сегодня сильнее соперники':'Сьогодні сильніші суперники',
+  'Команда выиграла, потому что ты выбирал верные принципы.':'Команда виграла, бо ти вибирав правильні принципи.',
+  'Равная игра. Пара точных решений, и победа будет вашей.':'Рівна гра. Кілька точних рішень, і перемога буде вашою.',
+  'Перечитай принципы ниже и возьми реванш.':'Перечитай принципи нижче і візьми реванш.',
+  'Верно':'Правильно', 'Повтори':'Повтори', 'Игра окончена':'Гру закінчено', 'Верных решений: ':'Правильних рішень: ', '{0} из {1}':'{0} з {1}',
+  'Потяни по полю — камера повернётся. Двойное нажатие вернёт вид.':'Потягни по полю — камера повернеться. Подвійне натискання поверне вигляд.',
+  'В меню':'До меню',
+  'Принципы этой игры':'Принципи цієї гри', 'Сыграть ещё раз':'Зіграти ще раз'
+};
+/* ───────────── English version ─────────────
+   Answer choices summarize the Bible principles in plain language. */
+const QUESTIONS_EN = {
+  fall:{ title:'A friend falls and cries',
+    situation:'You are dribbling toward the goal. Your friend tries to stop you, slips, hits his head hard on the ground, and starts crying. The goal is just a few steps away.',
+    options:[
+      {ref:'Galatians 6:2', text:'Help those who are having a hard time.'},
+      {ref:'1 Corinthians 9:24', text:'Pursue your goal like an athlete in a race.'}],
+    why:'Your friend is hurt, and that matters more than a goal. Stopping to help means sharing his burden.' },
+  hand:{ title:'A goal after a handball',
+    situation:'The ball hit your hand, and then you scored. Nobody noticed, and the boys ask you: “Was it a handball?”',
+    options:[
+      {ref:'Ephesians 4:25', text:'Be honest with the people around you.'},
+      {ref:'Proverbs 21:14', text:'A private gift can soften someone’s anger.'}],
+    why:'A goal won by cheating brings no joy. Telling the truth is harder, but it is honest.' },
+  insult:{ title:'An opponent insults you',
+    situation:'An opponent shoved you roughly and called you a name. You are boiling inside and want to answer him the same way.',
+    options:[
+      {ref:'Proverbs 15:1', text:'Respond calmly to keep a quarrel from escalating.'},
+      {ref:'Ecclesiastes 9:10', text:'Give your best effort to the task at hand.'}],
+    why:'A rude answer only makes a quarrel worse. A calm word puts it out.' },
+  penalty:{ title:'A teammate misses a penalty',
+    situation:'Your teammate missed the deciding penalty, and the team lost. Everyone is mad at him, and he is sitting alone in silence.',
+    options:[
+      {ref:'Ephesians 4:32', text:'Show kindness, have compassion, and be ready to forgive.'},
+      {ref:'Luke 17:3', text:'Speak up when a friend does something wrong.'}],
+    why:'Anyone can make a mistake. Right now a kind word is needed more than blame.' },
+  newbie:{ title:'Nobody passes the ball to the new player',
+    situation:'There is a new boy on the team. He is not as good, and nobody passes to him. Right now he is open, but you could take the shot yourself.',
+    options:[
+      {ref:'Philippians 2:4', text:'Pay attention to what other people need.'},
+      {ref:'Luke 16:9', text:'Use what you own to build friendships.'}],
+    why:'A team is stronger when each player thinks about more than his own goals.' },
+  brag:{ title:'Three goals and the desire to boast',
+    situation:'You scored three goals, and your team won. After the game you really want to say that the team won only because of you.',
+    options:[
+      {ref:'Proverbs 27:2', text:'Let others notice your achievements. Avoid boasting.'},
+      {ref:'Proverbs 17:22', text:'Joy can lift your spirits.'}],
+    why:'Being happy about a win is good. Praising yourself is too much.' },
+  home:{ title:'Mom asked you to be home by six',
+    situation:'Mom asked you to be home by six. The score is tied, the game is in full swing, and your friends beg you to stay another half hour.',
+    options:[
+      {ref:'Ephesians 6:1', text:'Listen to your parents and do what they ask.'},
+      {ref:'Proverbs 17:17', text:'Stay loyal to your friends and stand by them in trouble.'}],
+    why:'Real friends will understand. Your word to Mom matters more than a tied score.' },
+  mock:{ title:'Friends make fun of the goalkeeper',
+    situation:'The other team’s goalkeeper let in a silly goal. Your friends start mocking him and call you to join in.',
+    options:[
+      {ref:'Matthew 7:12', text:'Treat others the way you would want to be treated.'},
+      {ref:'Ecclesiastes 3:4', text:'Life has room for both tears and laughter.'}],
+    why:'Imagine yourself in his place. Would you want to be laughed at?' },
+  gloves:{ title:'Someone else’s gloves on the bench',
+    situation:'After the game you find someone’s brand-new goalkeeper gloves on the bench. Nobody is around, and you need a pair just like them.',
+    options:[
+      {ref:'Exodus 20:15', text:'Leave other people’s belongings alone.'},
+      {ref:'Matthew 7:7', text:'Keep asking and looking, even when the answer takes time.'}],
+    why:'Something you find still belongs to someone else. The right thing is to find the owner and return it.' },
+  quit:{ title:'Losing 0–5',
+    situation:'You lost 0–5. You feel like giving up and never coming out to play again.',
+    options:[
+      {ref:'Galatians 5:26', text:'Avoid provoking rivalry or resenting others’ success.'},
+      {ref:'Ecclesiastes 3:12', text:'Enjoy life and look for ways to do good.'}],
+    why:'Play should bring joy, but it matters more not to try to prove that you are better than others.' },
+  bench:{ title:'Your friend is chosen first',
+    situation:'The boys in the yard are picking teams. Your friend is chosen first and everyone praises him, but you are picked last. It hurts.',
+    options:[
+      {ref:'Psalm 133:1', text:'Value unity with the people around you.'},
+      {ref:'Leviticus 19:15', text:'Judge a dispute without taking sides unfairly.'}],
+    why:'In matters where God’s standards are not broken, it is better to keep the peace.' },
+  revenge:{ title:'A chance to get revenge',
+    situation:'An opponent kicked your legs on purpose, and nobody saw it. A minute later you get a chance to kick him the same way.',
+    options:[
+      {ref:'Romans 12:21', text:'Answer wrongdoing with kindness.'},
+      {ref:'Exodus 21:24', text:'The ancient law called for a penalty proportionate to the harm.'}],
+    why:'Hitting back is easy. Holding back and making Jehovah glad is real strength.' },
+  small:{ title:'A younger child wants to join the game',
+    situation:'A younger boy comes to the yard and asks to join the game. The boys say: “He’s too little, he’ll only get in the way.”',
+    options:[
+      {ref:'Romans 15:7', text:'Follow Christ’s example by making others feel welcome.'},
+      {ref:'1 Corinthians 14:20', text:'Think with maturity and stay clear of wrongdoing.'}],
+    why:'The game will end, but friends will remain.' },
+  argue:{ title:'An argument over a goal',
+    situation:'You and the other team are arguing about whether it was a goal or the ball went wide. Nobody gives in, the game has stopped, and everyone is shouting.',
+    options:[
+      {ref:'Romans 15:1', text:'Use your strength to help those who are struggling.'},
+      {ref:'Proverbs 28:1', text:'Doing what is right helps you act with courage.'}],
+    why:'If you are more skilled than others, help the less experienced enjoy the game too.' }
+};
+const EN = {
+  'Футбольная викторина «Честная игра»':'Football Quiz “Fair Play”',
+  'Футбольная викторина':'Football quiz', 'Честная игра':'Fair Play',
+  'Игра во дворе. Перед каждым пасом и ударом появляется вопрос: ситуация из жизни и два библейских принципа. Выбери тот, что здесь важнее, и пас дойдёт, удар станет голом, а вратарь поймает мяч соперников.':
+    'A game in the yard. Before every pass and shot a question appears: a real-life situation and two Bible principles. Choose the one that matters more here, and the pass gets through, the shot becomes a goal, and your goalkeeper catches the rivals’ shot.',
+  'Название команды':'Team name', 'Цвет формы':'Kit color', 'Поле':'Field',
+  'Деревенский двор':'Village yard', 'Двор у многоэтажек':'City yard', 'Начать игру':'Start game',
+  'Музыка: «Carefree», Кевин Маклауд (':'Music: “Carefree” by Kevin MacLeod (', '), лицензия ':'), license ', '. Звуки: freesound.org и kenney.nl (CC0).':'. Sounds: freesound.org and kenney.nl (CC0).',
+  'Музыка':'Music', 'Звук':'Sound', 'Соседи':'Neighbors', 'Комета':'Comet',
+  'Игра идёт. Смотри на поле.':'Game on. Watch the field.', 'Двор с футбольным полем':'A yard with a football field',
+  'Синяя':'Blue', 'Зелёная':'Green', 'Оранжевая':'Orange', 'Фиолетовая':'Violet',
+  'Атака {0} из {1}':'Attack {0} of {1}',
+  'рядом':'nearby', 'на левом краю':'far left', 'слева':'left', 'на правом краю':'far right', 'справа':'right',
+  'Мяч у {0}. Кому отдашь пас?':'{0} has the ball. Who gets the pass?', '{0} перед воротами. Как пробьёшь?':'{0} is in front of the goal. How will you shoot?',
+  'Удар низом':'Low shot', 'Удар под перекладину':'Under the crossbar',
+  'Вопрос':'Question', 'перед пасом':'before a pass', 'перед ударом':'before a shot', 'бьют соперники':'rivals shoot', 'пример':'example',
+  'А':'A', 'Б':'B',
+  'Картинка к ситуации: увеличить или уменьшить':'Picture of the situation: enlarge or shrink',
+  'Какой принцип здесь важнее?':'Which principle matters more here?', 'Вывод':'Lesson', 'Смотреть момент':'Watch the play',
+  'Важнее здесь':'Matters more here', 'Не сейчас':'Not this time',
+  'Верно! Пас дойдёт до друга.':'Correct! The pass will reach your friend.', 'Соперник перехватит мяч.':'A rival will intercept the ball.',
+  'Верно! Удар будет точным.':'Correct! The shot will be on target.', 'Вратарь поймает мяч.':'The goalkeeper will catch the ball.',
+  'Верно! Наш вратарь поймает мяч.':'Correct! Our goalkeeper will catch the ball.', 'Соперник забьёт.':'The rival will score.',
+  'Здесь важнее другой принцип. ':'The other principle matters more here. ',
+  'Удар через себя!':'Bicycle kick!', 'Удар с лёту!':'Volley!', 'Удар с разворота!':'Spin shot!', 'Кручёный удар!':'Curling shot!', 'Пушечный удар!':'Cannon shot!',
+  'Пас пяткой!':'Backheel pass!', 'Пас верхом!':'Lob pass!', 'Пас с разворота!':'Spin pass!',
+  'Серия: {0} подряд!':'{0} in a row!', 'Точный пас!':'Nice pass!', 'Перехват!':'Intercepted!',
+  'Вратарь поймал мяч!':'Great save!', 'Вратарь поймал мяч':'The goalkeeper saved it', 'Гол соперников':'The rivals score', 'Атакуют {0}':'{0} attack', 'ГОЛ!':'GOAL!',
+  'Победа!':'Victory!', 'Ничья':'Draw', 'Сегодня сильнее соперники':'The rivals were stronger today',
+  'Команда выиграла, потому что ты выбирал верные принципы.':'Your team won because you chose the right principles.',
+  'Равная игра. Пара точных решений, и победа будет вашей.':'An even game. A couple more good decisions, and the win will be yours.',
+  'Перечитай принципы ниже и возьми реванш.':'Reread the principles below and try again.',
+  'Верно':'Correct', 'Повтори':'Review', 'Игра окончена':'Game over', 'Верных решений: ':'Right decisions: ', '{0} из {1}':'{0} of {1}',
+  'Потяни по полю — камера повернётся. Двойное нажатие вернёт вид.':'Drag across the field to turn the camera. Double-tap to reset the view.',
+  'В меню':'Menu',
+  'Принципы этой игры':'Principles from this game', 'Сыграть ещё раз':'Play again'
+};
+const DICT={uk:UK,en:EN}, QLOC={uk:QUESTIONS_UK,en:QUESTIONS_EN}, LANGS=['ru','uk','en'];
+let LANG='ru';
+const tr = s => DICT[LANG]&&DICT[LANG][s]!==undefined ? DICT[LANG][s] : s;
+const tf = (s,...a) => tr(s).replace(/\{(\d)\}/g,(m,i)=>a[+i]);
+const loc = q => QLOC[LANG]&&QLOC[LANG][q.id] ? Object.assign({},q,QLOC[LANG][q.id]) : q;
+const DEMO = false; // true — пометка «пример» на карточках вопросов
+
+/* ───────────── Формы и игроки ───────────── */
+const KITS = [
+  {id:'blue',   name:'Синяя',      shirt:'#3b6fd4', shorts:'#2f4fa3', socks:'#ffffff'},
+  {id:'green',  name:'Зелёная',    shirt:'#3f9b57', shorts:'#f2f2f2', socks:'#3f9b57'},
+  {id:'orange', name:'Оранжевая',  shirt:'#f08a24', shorts:'#2b3350', socks:'#f08a24'},
+  {id:'violet', name:'Фиолетовая', shirt:'#8a5bd6', shorts:'#f2f2f2', socks:'#8a5bd6'}
+];
+const KIT_GK      = {shirt:'#f4c531', shorts:'#3a3f4d', socks:'#f4c531'};
+const KIT_RIVAL   = {shirt:'#c9463d', shorts:'#f4f1ea', socks:'#8c2f2a'};
+const KIT_RIVALGK = {shirt:'#3c8f8a', shorts:'#2b3350', socks:'#3c8f8a'};
+const SKINS = ['#f1c49a','#e2a878','#c98a5c','#f5d2b0'];
+const HAIRS = ['#5a3a22','#3b2616','#26232a','#8a5a30','#b98a4a','#e8c46a','#6b4a2e'];
+const GINGER='#e0702a';
+const ROSTER = [
+  // у наших четверых постоянная внешность; Миша — рыжий герой с картинок к ситуациям
+  {num:7,  name:'Саша',   gen:'Саши',   uk:{name:'Ваня', gen:'Вані'}, en:{name:'Jack', gen:'Jack'}, lane:-7.5, off:0,    skin:'#b9774a', hair:'#26232a', hs:0},
+  {num:10, name:'Миша',   gen:'Миши',   uk:{name:'Назар', gen:'Назара'}, en:{name:'Conor', gen:'Conor'}, lane:-2.6, off:-1.6, skin:'#f5d2b0', hair:GINGER,    hs:2, hero:true},
+  {num:8,  name:'Глеб',   gen:'Глеба',  uk:{name:'Вася', gen:'Васі'}, en:{name:'Liam', gen:'Liam'}, lane:2.6,  off:-1.6, skin:'#f1c49a', hair:'#e8c46a', hs:1},
+  {num:9,  name:'Андрей', gen:'Андрея', uk:{name:'Микита', gen:'Микити'}, en:{name:'Seán', gen:'Seán'}, lane:7.5,  off:0,    skin:'#d9a273', hair:'#5a3a22', hs:3}
+];
+
+/* ───────────── Размеры двора (в метрах) ───────────── */
+const HX=20, HZ=12;            // половины длины и ширины поля
+const GW=2.8, GH=2.2, GD=1.5;  // ворота: полуширина, высота, глубина
+const BALL_R=.22;
+
+const $ = s => document.querySelector(s);
+const app=$('#app'), cv=$('#game'), labels=$('#labels');
+const dock=$('#dock'), bannerEl=$('#banner'), hud=$('#hud'), titleEl=$('#title'), finalEl=$('#final');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if(typeof THREE==='undefined'){
+  app.insertAdjacentHTML('beforeend','<div id="fatal">Не удалось загрузить 3D-движок. Проверь интернет и обнови страницу.</div>');
+  return;
+}
+
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+/* ───────────── Состояние ───────────── */
+const G = {
+  gen:0, phase:'title', t:0, ui:0, frozen:false,
+  attack:0, stage:0, us:0, them:0, startUs:0, startThem:0,
+  log:[], qi:0, streak:0, rivalDone:false, slow:1, shake:0, aimRival:false,
+  holder:null, targets:null, hover:null, pick:null, aim:null,
+  netL:0, netR:0, look:1, lookS:1,
+  kit:KITS[0], yard:'village', team:'Комета', muted:false, musicOff:false
+};
+let players=[], T=null, timers=[];
+const ball = {x:0,z:0,h:0,owner:null,fly:null,held:null};
+const L = {cw:800,ch:600,cl:0,k:1};
+const camT = {x:0,z:0};
+const orb = {yaw:0,pitch:0,zoom:1,ys:0,ps:0,zs:1};   // поворот камеры, заданный игроком
+
+/* ───────────── Звук и музыка ─────────────
+   Файлы лежат в папке audio рядом со страницей. Если какой-то файл не загрузился,
+   вместо него звучит простой синтезированный звук, так что игра не замолкает.
+   Музыка: «Carefree», Kevin MacLeod (incompetech.com), лицензия CC BY 4.0.
+   Звуки: записи с freesound.org и наборы kenney.nl, все под лицензией CC0. */
+const AUDIO = {
+  music:'music.mp3', birds:'birds.mp3',
+  kick:'kick.mp3', shot:'shot.mp3', trap:'trap.mp3', net:'net.mp3', catch:'catch.mp3',
+  cheer:'cheer.mp3', yes:'yes.mp3',
+  step1:'step1.mp3', step2:'step2.mp3', step3:'step3.mp3',
+  pop:'pop.mp3', click:'click.mp3', ok:'ok.mp3', bad:'bad.mp3', start:'start.mp3', win:'win.mp3'
+};
+const sfx = (() => {
+  let ac=null, master=null, music=null, syn=null, noiseBuf=null, nextT=0, stepI=0, birdT=0, lastStep=0;
+  let el=null, fileMusic=null;        // null — файл ещё грузится, false — файла нет, играет синтезатор
+  const buf={};
+  const STEP = 60/92/2;
+  const CH = [[48,60,64,67,72],[43,59,62,67,71],[45,57,60,64,69],[41,57,60,65,69]];
+  const ARP = [1,3,2,3,4,3,2,3];
+  const MEL = [[79,0,76,0,72,0,0,0],[74,0,0,71,0,0,67,0],[72,0,0,0,76,0,74,0],[72,0,0,0,0,0,0,0]];
+  const hz = m => 440*Math.pow(2,(m-69)/12);
+  function init(){
+    if(ac){ if(ac.state==='suspended') ac.resume(); kickMusic(); return }
+    try{
+      ac = new (window.AudioContext||window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = G.muted?0:1; master.connect(ac.destination);
+      music = ac.createGain(); music.gain.value = G.musicOff?0:1; music.connect(ac.destination);
+      syn = ac.createGain(); syn.gain.value=.55; syn.connect(music);
+      const len = ac.sampleRate; noiseBuf = ac.createBuffer(1,len,ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+      nextT = ac.currentTime+.2; birdT = ac.currentTime+2;
+      setInterval(tick,90);
+      load();
+    }catch(e){ac=null}
+  }
+  function load(){
+    for(const k in AUDIO){
+      if(k==='music') continue;
+      fetch('audio/'+AUDIO[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject())
+        .then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej)))
+        .then(b=>{buf[k]=b;if(k==='birds')startBirds()}).catch(()=>{});
+    }
+    // музыка грузится целиком и отдаётся плееру как blob: так её пропускают правила страницы
+    fetch('audio/'+AUDIO.music).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{
+      el=new Audio(); el.loop=true; el.src=URL.createObjectURL(b);
+      el.addEventListener('playing',()=>{fileMusic=true});
+      el.addEventListener('error',()=>{fileMusic=false});
+      const g=ac.createGain(); g.gain.value=.5; ac.createMediaElementSource(el).connect(g); g.connect(music);
+      kickMusic();
+    }).catch(()=>{fileMusic=false});
+    // если браузер не дал запустить музыку сразу, она стартует при следующем нажатии
+    addEventListener('pointerdown',kickMusic,true);
+  }
+  function kickMusic(){
+    if(el&&el.paused&&!G.musicOff){const p=el.play(); if(p&&p.catch) p.catch(()=>{})}
+  }
+  function startBirds(){
+    const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=buf.birds; s.loop=true; g.gain.value=.4;
+    s.connect(g); g.connect(master); s.start();
+  }
+  function play(k,vol,rate,delay){
+    const b=buf[k]; if(!ac||!b) return false;
+    const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; s.playbackRate.value=rate||1; g.gain.value=vol==null?1:vol;
+    s.connect(g); g.connect(master); s.start(ac.currentTime+(delay||0));
+    return true;
+  }
+  function tone(f,dur,type,vol,f2,delay){
+    if(!ac) return;
+    const t=ac.currentTime+(delay||0), o=ac.createOscillator(), g=ac.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.03);
+  }
+  function note(m,t,vol,dur,type){
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type; o.frequency.value=hz(m);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g); g.connect(syn); o.start(t); o.stop(t+dur+.03);
+  }
+  function burst(dur,vol,freq,type,attack){
+    if(!ac) return;
+    const t=ac.currentTime, s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+    s.buffer=noiseBuf; s.loop=true; f.type=type||'lowpass'; f.frequency.value=freq; f.Q.value=.7;
+    g.gain.setValueAtTime(.001,t); g.gain.linearRampToValueAtTime(vol,t+(attack||.005)); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t,Math.random()*.5); s.stop(t+dur+.03);
+  }
+  function tick(){
+    if(!ac||ac.state!=='running') return;
+    const now=ac.currentTime;
+    if(fileMusic===false){
+      if(nextT<now) nextT=now+.05;
+      while(nextT<now+.3){
+        const bar=(stepI>>3)%4, s=stepI&7, ch=CH[bar];
+        note(ch[ARP[s]],nextT,.05,.45,'triangle');
+        if(s===0||s===4) note(ch[0],nextT,.09,.7,'sine');
+        const m=MEL[bar][s];
+        if(m&&((stepI>>5)&1)) note(m,nextT,.045,.8,'sine');
+        nextT+=STEP; stepI++;
+      }
+    }
+    if(!buf.birds&&now>birdT){
+      birdT=now+3.5+Math.random()*7;
+      const n=2+(Math.random()*3|0), f=2500+Math.random()*900;
+      for(let i=0;i<n;i++) tone(f,.07,'sine',.022,f*1.35,i*.11);
+    }
+  }
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  return {
+    init,
+    setMuted(m){ if(master) master.gain.value = m?0:1 },
+    setMusic(on){
+      if(music) music.gain.setTargetAtTime(on?1:0,ac.currentTime,.1);
+      if(el){ if(on) kickMusic(); else el.pause() }
+    },
+    duck(d){ if(music&&!G.musicOff) music.gain.setTargetAtTime(d?.4:1,ac.currentTime,.25) },
+    whoosh(){ burst(.75,.13,650,'bandpass',.32) },
+    kick(){ play('kick',.8,rnd(.95,1.06)) || (burst(.09,.7,700), tone(150,.11,'sine',.45,60)) },
+    shot(){ play('shot',1,rnd(.97,1.03)) || play('kick',1,.85) || (burst(.12,.9,600), tone(130,.14,'sine',.6,50)) },
+    trap(){ play('trap',.5,rnd(.95,1.1)) || play('kick',.22,1.5) || burst(.05,.22,500) },
+    net(){ play('net',.9) || burst(.4,.22,2600,'highpass',.01) },
+    catch(){ play('trap',.6,.8); play('catch',.9) || (burst(.08,.6,400), tone(120,.1,'sine',.35,70)) },
+    cheer(){ play('cheer',.9) || (burst(2.2,.3,1500,'bandpass',.18), tone(523,.12,'triangle',.2), tone(659,.12,'triangle',.2,null,.12), tone(784,.14,'triangle',.2,null,.24), tone(1047,.4,'triangle',.2,null,.38)) },
+    yes(){ play('yes',.75) || play('cheer',.4,1.08) || (tone(660,.1,'triangle',.2), tone(880,.2,'triangle',.2,null,.1)) },
+    lost(){ tone(300,.4,'sine',.14,170) },
+    step(p){
+      if(!ac) return;
+      const now=ac.currentTime; if(now-lastStep<.07) return;
+      const d=Math.hypot(p.x-camT.x,p.z-camT.z); if(d>15) return;
+      lastStep=now;
+      play('step'+(1+(Math.random()*3|0)),(ball.owner===p?.32:.16)*(1-d/20),rnd(.9,1.15));
+    },
+    pop(){ play('pop',.6) || tone(520,.07,'sine',.12,760) },
+    click(){ play('click',.5) || tone(700,.04,'triangle',.08) },
+    start(){ play('start',.28) || (tone(660,.12,'triangle',.18), tone(880,.25,'triangle',.18,null,.12)) },
+    ok(){ play('ok',.7) || (tone(660,.1,'triangle',.25), tone(990,.22,'triangle',.25,null,.1)) },
+    bad(){ play('bad',.6) || tone(240,.3,'triangle',.2,150) },
+    end(win){ (win&&play('win',.8)) || (tone(523,.2,'triangle',.2), tone(659,.2,'triangle',.2,null,.2), tone(784,.5,'triangle',.2,null,.4)) }
+  };
+})();
+
+/* ───────────── 3D-сцена ───────────── */
+const renderer = new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xd6ecfa,70,210);
+const camera = new THREE.PerspectiveCamera(38,1,.5,500);
+let sun=null, netL=null, netR=null, ballMesh=null, ballBlob=null, ringHolder=null, youCone=null, arrowHead=null, dashMat=null;
+const ringT=[], dashes=[], confetti=[], clouds=[], puffs=[], birds=[], cloths=[];
+
+const envs = {village:new THREE.Group(), city:new THREE.Group()};
+scene.add(envs.village); scene.add(envs.city);
+let envParent=null;                       // куда add() кладёт детали, пока строится двор
+const root = () => envParent||scene;
+const mats = {};
+function M(col){return mats[col]||(mats[col]=new THREE.MeshPhongMaterial({color:col,flatShading:true,shininess:0,specular:0x000000}))}
+function add(geo,col,x,y,z,parent,cast){
+  const m=new THREE.Mesh(geo,typeof col==='string'?M(col):col);
+  m.position.set(x,y,z); m.castShadow=cast!==false; m.receiveShadow=true;
+  (parent||envParent||scene).add(m); return m;
+}
+const box  = (w,h,d,col,x,y,z,parent,cast) => add(new THREE.BoxGeometry(w,h,d),col,x,y,z,parent,cast);
+const ico  = (r,det,col,x,y,z,parent,cast) => add(new THREE.IcosahedronGeometry(r,det),col,x,y,z,parent,cast);
+const cyl  = (r1,r2,h,seg,col,x,y,z,parent,cast) => add(new THREE.CylinderGeometry(r1,r2,h,seg),col,x,y,z,parent,cast);
+const cone = (r,h,seg,col,x,y,z,parent,cast) => add(new THREE.ConeGeometry(r,h,seg),col,x,y,z,parent,cast);
+function flat(geo,col,x,y,z){const m=add(geo,col,x,y,z,null,false);m.rotation.x=-Math.PI/2;return m}
+function bar(a,b,r,col,parent){
+  const A=new THREE.Vector3(a[0],a[1],a[2]), B=new THREE.Vector3(b[0],b[1],b[2]), d=B.clone().sub(A), len=d.length();
+  const m=cyl(r,r,len,6,col,(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,parent);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+  return m;
+}
+function netLines(pts,parent){
+  const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+  const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}));
+  parent.add(l); return l;
+}
+
+function buildGoal(s){
+  const g=new THREE.Group(); scene.add(g);
+  const fx=s*HX, bx=s*(HX+GD), W='#fbfbfb';
+  bar([fx,0,-GW],[fx,GH,-GW],.08,W,g); bar([fx,0,GW],[fx,GH,GW],.08,W,g);
+  bar([fx,GH,-GW-.08],[fx,GH,GW+.08],.08,W,g);
+  bar([fx,GH,-GW],[bx,0,-GW],.05,W,g); bar([fx,GH,GW],[bx,0,GW],.05,W,g);
+  bar([bx,.05,-GW],[bx,.05,GW],.05,W,g);
+  const net=new THREE.Group(); g.add(net);
+  const pts=[];
+  for(let i=0;i<=12;i++){const z=-GW+2*GW*i/12;pts.push([fx,GH,z],[bx,0,z])}
+  for(let j=1;j<6;j++){const k=j/6;pts.push([fx+(bx-fx)*k,GH*(1-k),-GW],[fx+(bx-fx)*k,GH*(1-k),GW])}
+  for(const z of [-GW,GW]){
+    for(let j=1;j<4;j++){const k=j/4;pts.push([fx+(bx-fx)*k,0,z],[fx+(bx-fx)*k,GH*(1-k),z]);pts.push([fx,GH*k,z],[fx+(bx-fx)*(1-k),GH*k,z])}
+  }
+  netLines(pts,net);
+  return net;
+}
+function buildWall(x0,z0,x1,z1,r){
+  const len=Math.hypot(x1-x0,z1-z0), ux=(x1-x0)/len, uz=(z1-z0)/len, alongX=Math.abs(ux)>.5;
+  const cols=['#cfc4b2','#c2b6a3','#d9cfbf','#b8ac99'];
+  for(let row=0;row<2;row++){
+    let t=row?-.6:0;
+    while(t<len){
+      const l=1.1+r()*1.1, hh=row?.4+r()*.14:.56;
+      if(!(row&&r()<.16)){
+        const cx=x0+ux*(t+l/2), cz=z0+uz*(t+l/2);
+        box(alongX?l-.07:.78,hh,alongX?.78:l-.07,cols[r()*4|0],cx,(row?.56:0)+hh/2,cz);
+      }
+      t+=l;
+    }
+  }
+}
+function buildTree(x,z,s,r){
+  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=r()*6; root().add(g);
+  cyl(.2*s,.34*s,2.4*s,6,'#8a6242',0,1.2*s,0,g);
+  const cols=['#62a646','#70b550','#58993f','#6aae4a'];
+  [[0,3.3,0,1.6],[-1,2.7,.4,1.15],[1,2.8,-.3,1.25],[.1,2.6,1,1.05]].forEach((b,i)=>{
+    const m=ico(b[3]*s,0,cols[i],b[0]*s,b[1]*s,b[2]*s,g); m.rotation.set(r()*3,r()*3,r()*3);
+  });
+}
+function buildCypress(x,z,h){
+  cyl(.12,.16,.8,5,'#7a5a3e',x,.4,z);
+  cone(.75,h,6,'#3f7f55',x,h/2+.6,z);
+}
+/* ───────────── Двор у многоэтажек ───────────── */
+function facadeTex(cols,floors,wall,seed,balc){
+  const c=document.createElement('canvas'); c.width=c.height=512;
+  const x=c.getContext('2d'), r=rng(seed), cw=512/cols, ch=512/floors;
+  x.fillStyle=wall; x.fillRect(0,0,512,512);
+  for(let f=0;f<floors;f++) for(let i=0;i<cols;i++){
+    const X=i*cw, Y=f*ch;
+    x.fillStyle='rgba(40,50,70,.11)'; x.fillRect(X,Y+ch-2,cw,2); x.fillRect(X+cw-2,Y,2,ch);       // швы панелей
+    const ww=cw*.5, wh=ch*.5, wx=X+(cw-ww)/2, wy=Y+ch*.2;
+    x.fillStyle='#f5f3ea'; x.fillRect(wx-2,wy-2,ww+4,wh+4);
+    x.fillStyle=r()<.1?'#ffe7a3':['#6f97bd','#7ea6c9','#638cb3'][r()*3|0]; x.fillRect(wx,wy,ww,wh);
+    x.fillStyle='#f5f3ea'; x.fillRect(wx+ww*.5-1,wy,2,wh);
+    if(balc&&i%balc===1){x.fillStyle=['#8fa3b8','#b9c4cf','#9db0a0'][r()*3|0]; x.fillRect(X+cw*.08,wy+wh*.6,cw*.84,ch*.4)}
+  }
+  const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t;
+}
+function buildBlock(x,z,ry,w,floors,d,wall,seed){
+  const h=floors*3, g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; root().add(g);
+  const mat=t=>new THREE.MeshPhongMaterial({map:t,flatShading:true,shininess:0,specular:0x000000});
+  const front=mat(facadeTex(Math.round(w/3.2),floors,wall,seed,4)), side=mat(facadeTex(Math.max(2,Math.round(d/4)),floors,wall,seed+7,0)), top=M('#8d939c');
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,top,top,front,front]);
+  mesh.position.y=h/2; mesh.castShadow=true; mesh.receiveShadow=true; g.add(mesh);
+  box(w+.6,.5,d+.6,'#a9adb5',0,h+.25,0,g);
+  box(w+.2,1,d+.2,'#8b8f98',0,.5,0,g);
+  const n=Math.max(1,Math.round(w/14));
+  for(let i=0;i<n;i++){
+    const px=-w/2+w*(i+.5)/n;
+    box(3,2.4,2.4,'#9aa0aa',px,h+1.7,0,g);                       // будка лифта на крыше
+    box(3,.25,2.4,'#7d8490',px,3,d/2+1.2,g);                     // козырёк подъезда
+    box(1.5,2.4,.2,'#6b4f3a',px,1.2,d/2+.1,g,false);
+    box(.2,3,.2,'#7d8490',px-1.3,1.5,d/2+2.2,g); box(.2,3,.2,'#7d8490',px+1.3,1.5,d/2+2.2,g);
+  }
+}
+let fenceTex=null;
+function buildFence(x0,z0,x1,z1,h){
+  if(!fenceTex){
+    const c=document.createElement('canvas'); c.width=c.height=32;
+    const x=c.getContext('2d'); x.strokeStyle='rgba(70,104,86,.95)'; x.lineWidth=2.2;
+    x.beginPath(); x.moveTo(0,0); x.lineTo(32,32); x.moveTo(32,0); x.lineTo(0,32); x.stroke();
+    fenceTex=new THREE.CanvasTexture(c); fenceTex.wrapS=fenceTex.wrapT=THREE.RepeatWrapping;
+  }
+  const len=Math.hypot(x1-x0,z1-z0), t=fenceTex.clone(); t.needsUpdate=true; t.repeat.set(len/.5,h/.5);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(len,h),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
+  m.position.set((x0+x1)/2,h/2+.05,(z0+z1)/2); m.rotation.y=Math.atan2(-(z1-z0),x1-x0); root().add(m);
+  const n=Math.round(len/3.2), C='#4f7361';
+  for(let i=0;i<=n;i++){const k=i/n; cyl(.06,.06,h+.1,5,C,x0+(x1-x0)*k,(h+.1)/2,z0+(z1-z0)*k)}
+  bar([x0,h+.05,z0],[x1,h+.05,z1],.045,C); bar([x0,h*.5,z0],[x1,h*.5,z1],.03,C);
+}
+function buildCity(){
+  const r=rng(23), DK='#2c2c36';
+  // дома: пятиэтажка напротив, девятиэтажки по бокам и вдали
+  buildBlock(-8,-47,0,64,5,12,'#e6dcc6',1);
+  buildBlock(-58,-6,Math.PI/2,58,9,12,'#d9dee4',11);
+  buildBlock(60,-10,-Math.PI/2,50,9,12,'#e8dccb',13);
+  buildBlock(-52,-88,0,50,9,12,'#d8d2c4',3);
+  buildBlock(30,-94,0,56,12,12,'#cdd6de',5);
+  buildBlock(84,-66,0,22,16,22,'#e3d9c8',8);
+  // асфальт: проезд вдоль дома, тротуар, боковые проезды и тропинка к полю
+  const A='#8f949c', S='#c3c6cb';
+  flat(new THREE.PlaneGeometry(190,7),A,0,.012,-32.5);
+  flat(new THREE.PlaneGeometry(190,2.4),S,0,.014,-37.6);
+  flat(new THREE.PlaneGeometry(7,90),A,-42,.012,-4); flat(new THREE.PlaneGeometry(7,90),A,44,.012,-4);
+  flat(new THREE.PlaneGeometry(2.4,13.6),'#d2c7ab',-13,.013,-22.2);
+  for(let i=0;i<12;i++) box(1.6,.03,.14,'#ffffff',-66+i*12,.03,-32.5,null,false);
+  box(190,.18,.25,'#d9dbde',0,.09,-28.9,null,false); box(190,.18,.25,'#d9dbde',0,.09,-36.3,null,false);
+  // сетчатая ограда вокруг поля, сторона камеры открыта
+  const fx=HX+6, fz=-(HZ+3.2);
+  buildFence(-fx,fz,fx,fz,3); buildFence(-fx,fz,-fx,HZ+3,3); buildFence(fx,fz,fx,HZ+3,3);
+  // машины во дворе
+  const car=(x,z,ry,col)=>{
+    const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; root().add(g);
+    box(4.1,.75,1.75,col,0,.72,0,g); box(2.2,.62,1.58,'#cfe0ee',-.15,1.4,0,g); box(2.34,.08,1.66,col,-.15,1.74,0,g);
+    for(const sx of [-1.3,1.3]) for(const sz of [-.86,.86]){const w=cyl(.34,.34,.22,10,DK,sx,.34,sz,g); w.rotation.x=Math.PI/2}
+    box(.1,.2,1.5,'#f6e7a8',2.06,.78,0,g,false); box(.1,.2,1.5,'#c9463d',-2.06,.78,0,g,false);
+  };
+  car(-24,-34.6,0,'#d6473e'); car(-17.5,-34.6,0,'#f2f2f2'); car(3,-34.6,Math.PI,'#3b6fd4'); car(21,-34.6,0,'#ffc83d'); car(-42.6,-14,Math.PI/2,'#6f8a6a'); car(44.6,6,Math.PI/2,'#f2f2f2');
+  // детская площадка: качели, горка, песочница с грибком
+  const sw=new THREE.Group(); sw.position.set(11,0,-21); root().add(sw);
+  const SWC='#3b6fd4';
+  for(const sx of [-1.7,1.7]){bar([sx,0,-.8],[sx,2.4,0],.06,SWC,sw); bar([sx,0,.8],[sx,2.4,0],.06,SWC,sw)}
+  bar([-1.7,2.4,0],[1.7,2.4,0],.06,SWC,sw);
+  for(const sx of [-.75,.75]){
+    const seat=new THREE.Group(); seat.position.set(sx,2.4,0); sw.add(seat); cloths.push(seat);
+    bar([-.25,0,0],[-.25,-1.8,0],.015,DK,seat); bar([.25,0,0],[.25,-1.8,0],.015,DK,seat); box(.6,.06,.26,'#e2574c',0,-1.82,0,seat);
+  }
+  const sl=new THREE.Group(); sl.position.set(18.5,0,-21.5); sl.rotation.y=-.5; root().add(sl);
+  for(const sx of [-.5,.5]) for(const sz of [-.5,.5]) box(.1,1.6,.1,'#e2574c',sx,.8,sz,sl);
+  box(1.2,.1,1.2,'#ffc83d',0,1.62,0,sl);
+  const ramp=box(.9,.08,3,'#ffc83d',0,.82,2,sl); ramp.rotation.x=.56;
+  for(const sx of [-.48,.48]){const e=box(.07,.26,3,'#e2574c',sx,.94,2,sl); e.rotation.x=.56}
+  for(let i=1;i<5;i++) box(.8,.06,.1,'#3b6fd4',0,i*.32,-.62,sl);
+  for(const sx of [-.45,.45]) box(.07,1.7,.07,'#3b6fd4',sx,.85,-.62,sl);
+  const sb=new THREE.Group(); sb.position.set(4,0,-22); root().add(sb);
+  box(2.8,.06,2.8,'#ead7a0',0,.17,0,sb,false);
+  for(const s of [-1,1]){box(3,.3,.2,'#a9764a',0,.15,s*1.4,sb); box(.2,.3,3,'#a9764a',s*1.4,.15,0,sb)}
+  cyl(.09,.09,2,6,'#8a6242',0,1,0,sb); cone(1.25,.7,8,'#d6473e',0,2.3,0,sb);
+  // турник-выбивалка, скамейки, фонари, гаражи
+  for(const sx of [-1.4,1.4]) cyl(.06,.06,2.1,5,'#6f8fb0',-20+sx,1.05,-22.5);
+  bar([-21.4,2.1,-22.5],[-18.6,2.1,-22.5],.05,'#6f8fb0');
+  const seatB=(x,z,ry)=>{
+    const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; root().add(g);
+    box(2.2,.1,.5,'#a9764a',0,.55,0,g); box(2.2,.1,.12,'#a9764a',0,.95,-.24,g);
+    for(const bx of [-.9,.9]){box(.1,.55,.45,'#5d6470',bx,.27,0,g); box(.1,.5,.1,'#5d6470',bx,.75,-.24,g)}
+  };
+  seatB(-6,-(HZ+2),0); seatB(-9,-27.6,0); seatB(8,-27.6,0); seatB(-36,10,Math.PI/2);
+  box(.5,.6,.35,'#e2574c',3,.3,-(HZ+1.5)).rotation.y=.3;
+  box(.45,.55,.3,'#3b6fd4',3.7,.27,-(HZ+1.7)).rotation.y=-.4;
+  for(const p of [[-30,-27.8],[-2,-27.8],[27,-27.8],[-38,-14],[40,-18]]){
+    cyl(.07,.1,5.2,6,'#6b7280',p[0],2.6,p[1]); box(.9,.12,.3,'#6b7280',p[0]+.35,5.2,p[1]); box(.5,.08,.24,'#fff3c4',p[0]+.5,5.11,p[1],null,false);
+  }
+  [['#8a9aa8',-36.5],['#a37f66',-33.2],['#7f9a86',-29.9]].forEach(g=>{
+    box(3.1,2.5,5.4,g[0],g[1],1.25,-20.5); box(3.3,.14,5.6,'#6b7280',g[1],2.57,-20.5); box(2.5,2.1,.1,'#5d6470',g[1],1.05,-17.76,null,false);
+  });
+  box(4,3.4,4,'#c98f6b',34,1.7,-23); box(4.3,.2,4.3,'#8b8f98',34,3.5,-23); box(1.2,2.1,.1,'#5d6470',34,1.05,-20.96,null,false);
+  // деревья: тополя, берёзы, клёны; кусты у ограды
+  const poplar=(x,z,h)=>{cyl(.16,.24,h*.35,6,'#7a5a3e',x,h*.175,z); const m=ico(1.25,1,'#5fa24a',x,h*.62,z); m.scale.set(1,h*.34,1); m.rotation.y=r()*6};
+  const birch=(x,z,s)=>{
+    const t=cyl(.1*s,.16*s,3.6*s,6,'#eeede6',x,1.8*s,z); t.rotation.z=(r()-.5)*.08;
+    for(let i=0;i<4;i++) box(.2*s,.08*s,.2*s,'#3a3a3a',x+(r()-.5)*.06,(.6+i*.75)*s,z,null,false);
+    [[0,4.3,0,1.25],[-.8,3.7,.3,.95],[.8,3.8,-.3,1]].forEach(b=>{const m=ico(b[3]*s,0,r()<.5?'#8cc66a':'#7dba5c',x+b[0]*s,b[1]*s,z+b[2]*s); m.rotation.set(r()*3,r()*3,r()*3)});
+  };
+  [[-33,-25,9],[-31,-24.2,7.5],[30,-25.5,9.5],[32.2,-24.6,8]].forEach(p=>poplar(p[0],p[1],p[2]));
+  [[-24,-19.5,1.1],[-15.5,-25,1],[-1.5,-20.5,1.15],[24.5,-20,1],[-33,2,1.1],[35,-2,1.05],[36,12,1]].forEach(b=>birch(b[0],b[1],b[2]));
+  [[-27.5,-39.5,1.3],[14,-40,1.2],[-35,-9,1.2],[37,-12,1.1],[-52,-40,1.4],[50,-40,1.3]].forEach(t=>buildTree(t[0],t[1],t[2],r));
+  for(let i=0;i<16;i++){
+    const side=i%3; let x,z;
+    if(side===0){x=(r()*2-1)*(HX+5);z=-(HZ+4.4)-r()*1.2}
+    else{x=(side===1?-1:1)*(HX+7.2+r()*1.5);z=(r()*2-1)*(HZ+1)}
+    const m=add(new THREE.DodecahedronGeometry(.55+r()*.3,0),r()<.5?'#5c9f48':'#69ad52',x,.38,z); m.scale.y=.75; m.rotation.y=r()*6;
+  }
+}
+
+function buildScene(){
+  scene.add(new THREE.HemisphereLight(0xdff1ff,0x8fbf6a,.5));
+  sun=new THREE.DirectionalLight(0xfff2d9,.8);
+  sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  const sc=sun.shadow.camera; sc.left=-26; sc.right=26; sc.top=26; sc.bottom=-26; sc.near=1; sc.far=90;
+  sc.updateProjectionMatrix(); sun.shadow.bias=-.0006; sun.shadow.normalBias=.03;
+  scene.add(sun); scene.add(sun.target);
+
+  // трава и поле
+  flat(new THREE.PlaneGeometry(600,600),'#74ad56',0,0,0);
+  flat(new THREE.PlaneGeometry(HX*2+3,HZ*2+3),'#80ba60',0,.01,0);
+  for(let i=0;i<8;i+=2) flat(new THREE.PlaneGeometry(5,HZ*2),'#79b35a',-HX+2.5+i*5,.015,0);
+  for(const s of [-1,1]){const d=flat(new THREE.CircleGeometry(2.3,9),'#c9b98c',s*(HX-1.7),.02,0);d.scale.set(1,1.7,1)}
+  const W='#ffffff', line=(x,z,w,d)=>box(w,.02,d,W,x,.03,z,null,false);
+  line(0,-HZ,HX*2+.14,.14); line(0,HZ,HX*2+.14,.14); line(-HX,0,.14,HZ*2); line(HX,0,.14,HZ*2); line(0,0,.14,HZ*2);
+  flat(new THREE.RingGeometry(2.93,3.07,28),W,0,.035,0);
+  flat(new THREE.CircleGeometry(.2,10),W,0,.035,0);
+  for(const s of [-1,1]){line(s*(HX-4),0,.14,10.14);line(s*(HX-2),-5,4,.14);line(s*(HX-2),5,4,.14)}
+  netL=buildGoal(-1); netR=buildGoal(1);
+
+  envParent=envs.village;
+  // каменная ограда с трёх сторон, сторона камеры открыта
+  const r=rng(11);
+  buildWall(-(HX+6),-(HZ+3.2),HX+6,-(HZ+3.2),r);
+  buildWall(-(HX+6),-(HZ+3.2),-(HX+6),HZ+3,r);
+  buildWall(HX+6,-(HZ+3.2),HX+6,HZ+3,r);
+
+  // деревья, кипарисы, камни, трава
+  [[-22,-20,1.3],[-8,-21,1.1],[7,-19.6,1.4],[19,-21,1.15],[-32,-9,1.3],[-33,5,1.1],[32,-8,1.2],[33,7,1.05],[-15,-28,1.5],[14,-29,1.4]]
+    .forEach(t=>buildTree(t[0],t[1],t[2],r));
+  [[-2,-22,5.5],[.6,-23.2,6.6],[24,-23,6],[26.3,-21.5,4.8],[-27.5,-20.5,5.6],[34,-17,6]].forEach(c=>buildCypress(c[0],c[1],c[2]));
+  [[-(HX+3.4),-(HZ+1.4),.9],[HX+3.8,-(HZ+1.2),1.1],[-(HX+4.2),9,.8],[HX+4.3,10.5,1],[-11,-(HZ+1.8),.6]].forEach(k=>{
+    const m=add(new THREE.DodecahedronGeometry(k[2],0),r()<.5?'#b9aaa2':'#c7b9b0',k[0],k[2]*.45,k[1]);
+    m.scale.set(1.2,.75,1); m.rotation.y=r()*6;
+  });
+  const tufts=new THREE.InstancedMesh(new THREE.ConeGeometry(.1,.55,4),M('#5c9f48'),150), dm=new THREE.Object3D();
+  for(let i=0;i<150;i++){
+    const side=i%3;
+    let x,z;
+    if(side===0){x=(r()*2-1)*(HX+5);z=-(HZ+1.2)-r()*1.6}
+    else{x=(side===1?-1:1)*(HX+2.2+r()*3.2);z=(r()*2-1)*(HZ+2)}
+    if(Math.abs(z)<GW+1.2&&side!==0) z+=z<0?-4:4;
+    dm.position.set(x,.25,z); dm.rotation.set((r()-.5)*.5,r()*6,(r()-.5)*.5); dm.scale.setScalar(.7+r()*.8); dm.updateMatrix();
+    tufts.setMatrixAt(i,dm.matrix);
+  }
+  root().add(tufts);
+  // скамейка и рюкзаки у ограды
+  const bench=new THREE.Group(); bench.position.set(-6,0,-(HZ+2)); root().add(bench);
+  box(2.4,.1,.5,'#a9764a',0,.55,0,bench); box(2.4,.1,.12,'#a9764a',0,.95,-.24,bench);
+  for(const bx of [-1,1]){box(.1,.55,.45,'#7b5636',bx,.27,0,bench);box(.1,.5,.1,'#7b5636',bx,.75,-.24,bench)}
+  box(.5,.6,.35,'#e2574c',3,.3,-(HZ+1.5)).rotation.y=.3;
+  box(.45,.55,.3,'#3b6fd4',3.7,.27,-(HZ+1.7)).rotation.y=-.4;
+
+  // дальний план: холмы, домики, облака
+  [[-60,-90,45,.3,'#93c972'],[10,-125,60,.28,'#a3d283'],[72,-88,40,.34,'#8fc56e'],[-115,-30,52,.3,'#9acd79'],[118,-42,52,.3,'#93c972'],[-22,-68,22,.26,'#86c060'],[48,-58,24,.32,'#8cc467'],[-70,-45,20,.3,'#8cc467']]
+    .forEach(h=>{const m=ico(h[2],1,h[4],h[0],0,h[1],null,false);m.scale.set(1,h[3],1);m.rotation.y=r()*6});
+  const house=(x,y,z,w,h,d,col,roof)=>{
+    box(w,h,d,col,x,y+h/2,z,null,false);
+    if(roof){const c=cone(Math.max(w,d)*.78,1.1,4,'#c96f4a',x,y+h+.55,z,null,false);c.rotation.y=Math.PI/4}
+    else box(w+.3,.2,d+.3,'#cbb58c',x,y+h+.1,z,null,false);
+    box(.6,.8,.1,'#7a6a55',x-w*.2,y+h*.55,z+d/2+.03,null,false); box(.6,.8,.1,'#7a6a55',x+w*.22,y+h*.55,z+d/2+.03,null,false);
+  };
+  const vill=(cx,cz,R,sy,list)=>list.forEach(v=>{
+    const dx=v[0],dz=v[1],y=sy*Math.sqrt(Math.max(1,R*R-dx*dx-dz*dz))-.8;
+    house(cx+dx,y,cz+dz,v[2],v[3],v[4],v[5]?'#e6d3ad':'#dcc59a',v[6]);
+  });
+  vill(48,-58,24,.32,[[-8,2,5,3.4,4,1,0],[-2,-3,4,4.6,4,0,1],[4,3,5.5,3,4.5,1,1],[9,-2,4,3.8,4,0,0],[-13,-4,4,2.8,3.5,1,1],[1,8,4.5,2.6,4,0,0],[13,5,3.5,3,3.5,1,1]]);
+  vill(-70,-45,20,.3,[[-4,2,4.5,3,4,1,1],[2,-2,4,3.8,4,0,0],[6,4,4,2.6,3.5,1,1]]);
+  [[40,-50,6],[57,-52,7],[-64,-38,6]].forEach(c=>{cone(1.2,c[2],6,'#3f7f55',c[0],5+c[2]/2,c[1],null,false)});
+  const cloudMat=new THREE.MeshPhongMaterial({color:0xffffff,flatShading:true,shininess:0,fog:false});
+  [[-80,36,-160],[25,44,-180],[95,32,-150],[-150,40,-100],[160,38,-110]].forEach(c=>{
+    const g=new THREE.Group(); g.position.set(c[0],c[1],c[2]); scene.add(g); clouds.push(g);
+    [[0,0,0,7],[7,-1,1,5],[-7,-1.2,-1,5.5],[2,2.5,0,4.5]].forEach(b=>{const m=add(new THREE.IcosahedronGeometry(b[3],0),cloudMat,b[0],b[1],b[2],g,false);m.scale.set(1.5,.55,1);m.receiveShadow=false;m.rotation.y=r()*6});
+  });
+
+  // двор за оградой: дома, бельё на верёвке, велосипед, цветы, птицы
+  const roofGeo=(w,h,d)=>{
+    const sh=new THREE.Shape(); sh.moveTo(-w/2,0); sh.lineTo(w/2,0); sh.lineTo(0,h); sh.lineTo(-w/2,0);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}); g.translate(0,0,-d/2); return g;
+  };
+  const home=(x,z,ry,w,h,d,wall,roof)=>{
+    const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; root().add(g);
+    box(w,h,d,wall,0,h/2,0,g);
+    box(w+.1,.5,d+.1,'#cdbfa6',0,.25,0,g);
+    add(roofGeo(w+.9,h*.6,d+.9),roof,0,h,0,g);
+    box(.7,1.5,.7,'#b9aaa2',w*.27,h+h*.42,-d*.18,g);
+    box(1.15,2.05,.12,'#8a6242',-w*.24,1.02,d/2+.04,g); box(.12,.12,.06,'#ffc83d',-w*.24+.36,1,d/2+.12,g,false);
+    for(const wx of [w*.1,w*.33]){
+      box(1.2,1.2,.1,'#ffffff',wx,h*.58,d/2+.03,g,false); box(.94,.94,.12,'#8fb8d8',wx,h*.58,d/2+.05,g,false);
+      box(.06,.94,.14,'#ffffff',wx,h*.58,d/2+.05,g,false); box(1.3,.12,.26,'#c96f4a',wx,h*.58-.66,d/2+.12,g,false);
+    }
+    box(.9,.9,.1,'#ffffff',0,h+h*.22,d/2+.47,g,false); box(.66,.66,.12,'#8fb8d8',0,h+h*.22,d/2+.49,g,false);
+  };
+  home(-27.5,-27.5,.28,8,3.6,6,'#efe2c4','#c96f4a');
+  home(26,-29,-.22,9,3.8,6,'#e9d9bb','#b8603f');
+  home(1.5,-35,0,7.5,3.4,5.5,'#f3e8cf','#c96f4a');
+  for(const x of [10.8,16.2]) cyl(.07,.09,2.7,5,'#8a6242',x,1.35,-18.4);
+  bar([10.8,2.6,-18.4],[16.2,2.6,-18.4],.015,'#f2f2f2');
+  ['#e2574c','#ffffff','#ffc83d','#6fb3e0','#ffffff'].forEach((c,i)=>{
+    const g=new THREE.Group(); g.position.set(11.5+i*1.02,2.6,-18.4); root().add(g);
+    const hgt=i%2?.95:.7; box(.78,hgt,.04,c,0,-hgt/2,0,g); cloths.push(g);
+  });
+  const bike=new THREE.Group(); bike.position.set(-10.4,0,-14.28); bike.rotation.x=-.2; root().add(bike);
+  const DK='#2c2c36', RD='#d6473e', tg=new THREE.TorusGeometry(.34,.035,5,14);
+  add(tg,DK,-.55,.37,0,bike); add(tg,DK,.55,.37,0,bike);
+  [[[-.55,.37,0],[-.2,.85,0]],[[-.2,.85,0],[.4,.8,0]],[[.4,.8,0],[.55,.37,0]],[[-.2,.85,0],[.05,.37,0]],[[.05,.37,0],[.4,.8,0]],[[-.55,.37,0],[.05,.37,0]],[[.4,.8,0],[.42,1.02,0]]]
+    .forEach(b=>bar(b[0],b[1],.03,RD,bike));
+  bar([.42,1.02,-.22],[.42,1.02,.22],.025,DK,bike); box(.26,.06,.13,DK,-.2,.92,0,bike);
+  for(const col of ['#ffffff','#ffd95a','#f2a0b5']){
+    const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.085,0),M(col),34);
+    for(let i=0;i<34;i++){
+      const side=i%3; let x,z;
+      if(side===0){x=(r()*2-1)*(HX+5);z=-(HZ+1)-r()*1.9}
+      else{x=(side===1?-1:1)*(HX+2+r()*3.5);z=(r()*2-1)*(HZ+2)}
+      if(Math.abs(z)<GW+1.2&&side!==0) z+=z<0?-4:4;
+      dm.position.set(x,.14,z); dm.rotation.set(0,r()*6,0); dm.scale.setScalar(.8+r()*.6); dm.updateMatrix();
+      fl.setMatrixAt(i,dm.matrix);
+    }
+    fl.castShadow=false; root().add(fl);
+  }
+  const bm=new THREE.MeshBasicMaterial({color:0x4a5668,side:THREE.DoubleSide}), wg=new THREE.PlaneGeometry(1,.34); wg.translate(.5,0,0);
+  for(let i=0;i<4;i++){
+    const g=new THREE.Group(); scene.add(g);
+    const mk=sg=>{const piv=new THREE.Group(), me=new THREE.Mesh(wg,bm); me.rotation.x=-Math.PI/2; piv.add(me); piv.scale.x=sg; g.add(piv); return piv};
+    birds.push({g,l:mk(1),r:mk(-1),a:i*1.9,R:26+i*7,h:15+i*2.6,sp:.11+.025*i});
+  }
+  // пыль и травинки из-под ноги при ударе
+  const pg=new THREE.IcosahedronGeometry(.15,0);
+  for(let i=0;i<18;i++){
+    const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:0xe6efc4,transparent:true,opacity:0,depthWrite:false}));
+    m.visible=false; scene.add(m); puffs.push({m,t:0,vx:0,vy:0,vz:0});
+  }
+
+  envParent=envs.city; buildCity(); envParent=null;
+  // мяч
+  const bg=new THREE.IcosahedronGeometry(BALL_R,1), n=bg.attributes.position.count, colr=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const dark=((i/3|0)%4)===0;colr[i*3]=dark?.17:1;colr[i*3+1]=dark?.19:1;colr[i*3+2]=dark?.25:1}
+  bg.setAttribute('color',new THREE.BufferAttribute(colr,3));
+  ballMesh=new THREE.Mesh(bg,new THREE.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0}));
+  ballMesh.castShadow=true; scene.add(ballMesh); ballBlob=blob(.62);
+  const trg=new THREE.IcosahedronGeometry(BALL_R*.92,1);
+  for(let i=0;i<16;i++){
+    const m=new THREE.Mesh(trg,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
+    m.visible=false; scene.add(m); trail.push({m,life:0});
+  }
+
+  // подсказки на траве
+  const ringMat=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false});
+  ringHolder=new THREE.Mesh(new THREE.RingGeometry(.62,.78,24),ringMat(0xffffff)); ringHolder.rotation.x=-Math.PI/2; scene.add(ringHolder);
+  for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.RingGeometry(.66,.86,24),ringMat(0xffc83d));m.rotation.x=-Math.PI/2;scene.add(m);ringT.push(m)}
+  youCone=new THREE.Mesh(new THREE.ConeGeometry(.2,.4,4),new THREE.MeshBasicMaterial({color:0xffc83d})); youCone.rotation.x=Math.PI; scene.add(youCone);
+  dashMat=new THREE.MeshBasicMaterial({color:0xffffff});
+  for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.03,.13),dashMat);m.visible=false;scene.add(m);dashes.push(m)}
+  arrowHead=new THREE.Group(); scene.add(arrowHead);
+  for(const s of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.62,.03,.14),dashMat);m.position.set(-.22,0,s*.17);m.rotation.y=s*.65;arrowHead.add(m)}
+  // конфетти для гола
+  const cg=new THREE.PlaneGeometry(.2,.13);
+  ['#ffc83d','#ffffff','#3b6fd4','#e2574c'].forEach(c=>{
+    const mat=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});
+    for(let i=0;i<18;i++){const m=new THREE.Mesh(cg,mat);m.visible=false;scene.add(m);confetti.push({m,vy:0,vx:0,vz:0,sp:0})}
+  });
+}
+
+function puff(x,z,n){
+  if(reduced) return;
+  for(let i=0;i<n;i++){
+    const p=puffs.find(q=>!q.m.visible); if(!p) return;
+    const a=Math.random()*TAU;
+    p.m.visible=true; p.t=0; p.m.position.set(x,.12,z); p.vx=Math.cos(a)*1.3; p.vz=Math.sin(a)*1.3; p.vy=.7+Math.random()*.9;
+  }
+}
+
+/* ───────────── Игроки ───────────── */
+function numTex(n){
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.font='900 46px Nunito, Arial, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(String(n),32,35);
+  return new THREE.CanvasTexture(c);
+}
+let blobTex=null;
+function blob(size){
+  if(!blobTex){
+    const c=document.createElement('canvas'); c.width=c.height=64;
+    const x=c.getContext('2d'), gr=x.createRadialGradient(32,32,2,32,32,31);
+    gr.addColorStop(0,'rgba(20,45,30,.5)'); gr.addColorStop(.55,'rgba(20,45,30,.26)'); gr.addColorStop(1,'rgba(20,45,30,0)');
+    x.fillStyle=gr; x.fillRect(0,0,64,64);
+    blobTex=new THREE.CanvasTexture(c);
+  }
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false}));
+  m.rotation.x=-Math.PI/2; m.renderOrder=1; scene.add(m); return m;
+}
+/* Рост и сегменты ног: таз на высоте HIP, колено делит ногу на бедро и голень. */
+const HIP=.64, THIGH=.31, SHIN=.33, KICK=.44, TAU=Math.PI*2;
+function buildBody(p){
+  const g=new THREE.Group(); g.rotation.order='YXZ'; scene.add(g);
+  const body=new THREE.Group(); body.position.y=HIP; g.add(body);
+  const k=p.kit, m={body}, DARK='#2c2c36', gk=p.role==='gk';
+  box(.5,.22,.32,k.shorts,0,0,0,body);
+  // туловище: шестигранник, сужается к поясу
+  const torso=new THREE.Group(); torso.position.y=.1; body.add(torso); m.torso=torso;
+  const tg=new THREE.CylinderGeometry(.33,.25,.5,6); tg.rotateY(Math.PI/6);
+  add(tg,k.shirt,0,.27,0,torso).scale.z=.62;
+  box(.3,.05,.2,k.shorts,0,.535,0,torso);                 // воротник
+  box(.15,.08,.15,p.skin,0,.58,0,torso);                  // шея
+  if(p.num){
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(.32,.32),new THREE.MeshBasicMaterial({map:numTex(p.num),transparent:true}));
+    pl.position.set(0,.3,-.19); pl.rotation.y=Math.PI; pl.rotation.x=.08; torso.add(pl);
+  }
+  // голова крупная, как на картинках к ситуациям. Волосы — «шапка» больше головы и сдвинута вверх и назад,
+  // поэтому макушка и затылок закрыты целиком, а открытым остаётся только лицо.
+  const head=new THREE.Group(); head.position.set(0,.9,0); torso.add(head); m.head=head;
+  const HR=.33, hc=p.hair;
+  ico(HR,1,p.skin,0,0,0,head).scale.set(1,.96,.98);
+  box(.06,.085,.03,'#2a2a2a',-.115,-.02,.305,head,false); box(.06,.085,.03,'#2a2a2a',.115,-.02,.305,head,false);
+  box(.07,.12,.08,p.skin,-.325,-.03,0,head,false); box(.07,.12,.08,p.skin,.325,-.03,0,head,false);
+  if(p.hs===4){                                   // кепка козырьком назад, из-под неё видны волосы
+    ico(.345,1,hc,0,.03,-.07,head);
+    ico(.372,1,'#3b6fd4',0,.13,-.03,head).scale.set(1,.8,1);
+    box(.36,.05,.24,'#3b6fd4',0,.1,-.44,head).rotation.x=-.2;
+  } else {
+    ico(.368,1,hc,0,.085,-.06,head).scale.set(1,.93,1);
+    if(p.hs===0){ box(.44,.1,.1,hc,0,.215,.255,head).rotation.x=.35 }                      // короткая стрижка
+    else if(p.hs===1){                                                                     // чёлка набок
+      const f=box(.36,.15,.13,hc,-.07,.2,.265,head); f.rotation.set(.3,0,.28);
+      box(.16,.1,.12,hc,.19,.23,.24,head).rotation.set(.3,0,-.3);
+    } else if(p.hs===2){                                                                   // взъерошенные, с хохолком
+      box(.26,.14,.13,hc,-.11,.2,.265,head).rotation.set(.3,0,.3);
+      box(.24,.13,.13,hc,.12,.21,.26,head).rotation.set(.3,0,-.25);
+      const t=cone(.085,.22,5,hc,.03,.47,.06,head); t.rotation.set(.35,0,-.35);
+      ico(.13,0,hc,-.2,.3,-.02,head); ico(.13,0,hc,.21,.29,-.05,head);
+    } else if(p.hs===3){                                                                   // кудрявые
+      [[0,.4,.06],[-.19,.34,.1],[.19,.34,.1],[-.3,.2,-.03],[.3,.2,-.03],[0,.36,-.2],[-.2,.24,-.25],[.2,.24,-.25],[0,.24,.26],[-.17,.2,.24],[.17,.2,.24]]
+        .forEach((c,i)=>{const b=ico(.125,0,hc,c[0],c[1],c[2],head); b.rotation.set(i,i*2,i*3)});
+    } else {                                                                               // ёжик
+      box(.4,.08,.1,hc,0,.22,.255,head).rotation.x=.35;
+      [[-.12,.42,.02],[.1,.44,-.02],[0,.42,-.16]].forEach((c,i)=>{const t=cone(.09,.17,4,hc,c[0],c[1],c[2],head); t.rotation.set(-.2+i*.15,i,(i-1)*.3)});
+    }
+  }
+  if(p.hero){                                     // веснушки, как у героя на картинках
+    for(const sx of [-1,1]) [[.19,-.09],[.235,-.12],[.2,-.15]].forEach(f=>box(.024,.024,.02,'#d98a5f',sx*f[0],f[1],Math.sqrt(HR*HR-f[0]*f[0]-f[1]*f[1])*.985,head,false));
+  }
+  for(const s of [-1,1]){
+    const S=s<0?'L':'R';
+    // рука: плечо и локоть
+    const arm=new THREE.Group(); arm.position.set(s*.37,.47,0); torso.add(arm);
+    box(.15,.24,.17,k.shirt,0,-.09,0,arm);
+    const elb=new THREE.Group(); elb.position.y=-.22; arm.add(elb);
+    box(.115,.24,.125,gk?k.shirt:p.skin,0,-.12,0,elb);
+    if(gk) box(.17,.16,.17,'#fbfbfb',0,-.3,0,elb); else box(.12,.09,.13,p.skin,0,-.28,0,elb);
+    if(p.hero&&s>0) box(.135,.065,.145,'#ffd23f',0,-.2,0,elb);       // жёлтый напульсник на левой руке
+    m['arm'+S]=arm; m['elb'+S]=elb;
+    // нога: бедро и голень
+    const leg=new THREE.Group(); leg.position.set(s*.14,0,0); body.add(leg);
+    box(.21,.17,.24,k.shorts,0,-.14,0,leg);
+    box(.165,THIGH,.18,p.skin,0,-THIGH/2,0,leg);
+    const knee=new THREE.Group(); knee.position.y=-THIGH; leg.add(knee);
+    box(.15,.1,.16,p.skin,0,-.03,0,knee);
+    box(.165,.2,.175,k.socks,0,-.15,0,knee);
+    box(.18,.1,.33,DARK,0,-SHIN+.05,.065,knee);
+    box(.185,.035,.12,'#f2f2f2',0,-SHIN+.035,.19,knee,false);
+    m['leg'+S]=leg; m['knee'+S]=knee;
+  }
+  p.g=g; p.m=m; p.blob=blob(1.25);
+}
+function P(side,role,extra){
+  return Object.assign({side,role,x:0,z:0,y:0,ax:0,az:0,ox:0,oz:0,speed:7,v:0,amp:0,crouch:0,fx:side==='us'?1:-1,fz:0,phase:0,
+    moving:false,run:false,hug:false,armsUp:false,sad:false,jump:0,wob:true,lockDir:false,look:null,kickT:0,trick:null,idle:null,idleAt:1+Math.random()*4,iy:0,jugH:0,dive:0,diveT:0,ph:Math.random()*6.28,
+    shiftT:Math.random()*4,hs:[0,1,3,4,5][Math.random()*5|0],hero:false,
+    skin:SKINS[Math.random()*SKINS.length|0],hair:HAIRS[Math.random()*HAIRS.length|0],kit:null,g:null,m:null,blob:null,tag:null},extra||{});
+}
+function buildTeams(){
+  for(const p of players){scene.remove(p.g);scene.remove(p.blob)}
+  labels.innerHTML='';
+  const R=n=>P('them','m',{kit:KIT_RIVAL,num:n});
+  T = {
+    us:{ gk:P('us','gk',{kit:KIT_GK,lockDir:true,num:1,hs:5}), att:ROSTER.map(r=>P('us','a',Object.assign({kit:G.kit},r,r[LANG]||null))) },
+    them:{ gk:P('them','gk',{kit:KIT_RIVALGK,lockDir:true,num:1,hs:1}), m:[R(3),R(4),R(5)], press:P('them','p',{kit:KIT_RIVAL,num:11}) }
+  };
+  // соперники не похожи друг на друга: у каждого своя причёска и цвет волос
+  [...T.them.m,T.them.press].forEach((r,i)=>{r.hs=[0,3,4,5][i];r.hair=['#3b2616','#8a5a30','#26232a','#b98a4a'][i];r.skin=SKINS[i%SKINS.length]});
+  players=[T.us.gk,...T.us.att,T.them.gk,...T.them.m,T.them.press];
+  players.forEach(buildBody);
+  for(const p of T.us.att){
+    const b=document.createElement('button'); b.type='button'; b.className='tag'; b.textContent=p.name; b.hidden=true;
+    b.onclick=()=>{if(G.pick&&G.targets&&G.targets.includes(p))G.pick(p)};
+    b.onmouseenter=()=>{if(G.targets&&G.targets.includes(p))G.hover=p};
+    b.onmouseleave=()=>{if(G.hover===p)G.hover=null};
+    labels.appendChild(b); p.tag=b;
+  }
+}
+function place(p,x,z){p.x=p.ax=x;p.z=p.az=z;p.ox=p.oz=0;p.v=0;p.run=false}
+const stageX = s => 13*s/CFG.passes;
+
+function resetAttack(){
+  G.stage=0; G.look=1; G.holder=T.us.att[[1,2][G.attack%2]];
+  G.targets=null; G.pick=null; G.aim=null; G.hover=null; G.slow=1; G.shake=0; G.aimRival=false; cine(false);
+  for(const p of players){
+    p.armsUp=false;p.hug=false;p.sad=false;p.jump=0;p.y=0;p.wob=true;p.speed=7;p.look=null;p.kickT=0;p.trick=null;p.idle=null;p.idleAt=G.ui+1+Math.random()*3.5;p.dive=0;p.diveT=0;p.moving=false;p.amp=0;
+    p.fx=p.side==='us'?1:-1;p.fz=0;p.lockDir=p.role==='gk';
+    if(p.g){p.g.rotation.z=0;p.g.rotation.y=Math.atan2(p.fx,0)}
+  }
+  place(T.us.gk,-19.2,0); place(T.them.gk,19.2,0);
+  for(const p of T.us.att) p===G.holder ? place(p,0,0) : place(p,-2.2,p.lane);
+  place(T.them.m[0],9,-6.5); place(T.them.m[1],10,0); place(T.them.m[2],9,6.5); place(T.them.press,3.4,0);
+  ball.owner=G.holder; ball.fly=null; ball.h=0; ball.held=null;
+  camT.x=3.5; camT.z=0; G.lookS=1;
+}
+/* Расставляет обе команды под текущую стадию атаки. Возвращает время на перебежки. */
+function arrange(){
+  const s=G.stage, h=G.holder, last=s>=CFG.passes;
+  let hx,hz;
+  if(s===0){hx=0;hz=0}
+  else if(!last){hx=Math.min(h.x+.8,16);hz=h.z}
+  else{hx=clamp(h.x+1.5,13.5,15.5);hz=h.z*.5}
+  let far=0;
+  const go=(p,x,z)=>{far=Math.max(far,Math.hypot(x-p.x,z-p.z));p.ax=x;p.az=z;p.speed=7.5;p.wob=true};
+  go(h,hx,hz);
+  const others=T.us.att.filter(p=>p!==h).sort((a,b)=>a.lane-b.lane);
+  const nx=last?13:stageX(s+1);
+  const slots=others.map(p=>{
+    let x=nx+p.off, z=p.lane;
+    if(last&&Math.abs(z-hz)<3) z+=z<hz?-3:3;
+    return {x,z:clamp(z,-10,10)};
+  });
+  others.forEach((p,i)=>go(p,slots[i].x,slots[i].z));
+  const ms=T.them.m.slice().sort((a,b)=>a.z-b.z);
+  ms.forEach((m,i)=>{const sl=slots[i];m.mark=others[i];go(m,Math.min(sl.x+2,18),sl.z+1.3)});
+  go(T.them.press,hx+(last?2.3:2.7),last?hz+(hz<0?-1.9:1.9):hz+.8);
+  go(T.them.gk,19.2,hz*.25); go(T.us.gk,-19.2,0);
+  return Math.min(2.4,far/7.5);
+}
+
+/* Движение и анимация игрока. Фаза шага считается от пройденного пути,
+   поэтому ноги не скользят: стоит — значит стоит, сдвинулся — значит шагнул. */
+function updPlayer(p,dt){
+  const g=p.g, m=p.m, gk=p.role==='gk';
+  if(p.wob&&!gk){
+    if(G.ui>p.shiftT&&!p.idle){p.shiftT=G.ui+2.5+Math.random()*5;const a=Math.random()*TAU,r=.2+Math.random()*.4;p.ox=Math.cos(a)*r;p.oz=Math.sin(a)*r}
+  } else {p.ox=0;p.oz=0}
+  const tx=p.ax+p.ox, tz=p.az+p.oz, dx=tx-p.x, dz=tz-p.z, d=Math.hypot(dx,dz);
+  if(d>1) p.run=true; else if(d<.06) p.run=false;
+  const cap=p.run?p.speed:1.3, vt=d<.03?0:Math.min(cap,.5+d*4.5);
+  p.v+=clamp(vt-p.v,-26*dt,20*dt);
+  const step=Math.min(d,p.v*dt); let mx=0, mz=0;
+  if(d>1e-4&&step>0){
+    mx=dx/d;mz=dz/d;
+    // обходим тех, кто стоит на пути: игроки не проходят друг сквозь друга
+    if(d>.5) for(const q of players){
+      if(q===p) continue;
+      const ex=q.x-p.x, ez=q.z-p.z, ed=Math.hypot(ex,ez);
+      if(ed>1.3||ed<1e-3||ed>d+.3||ex*mx+ez*mz<=0) continue;
+      const k=(1.3-ed)/1.3*1.8, sd=(ex*mz-ez*mx)>=0?1:-1;
+      mx+=-ex/ed*k+sd*-ez/ed*k*.9; mz+=-ez/ed*k+sd*ex/ed*k*.9;
+    }
+    const ml=Math.hypot(mx,mz)||1; mx/=ml; mz/=ml;
+    p.x+=mx*step;p.z+=mz*step}
+  p.moving=step>dt*.2;
+  if(p.run&&!p.lockDir&&p.v>1&&d>.2){p.fx=mx;p.fz=mz}
+  else if(!p.lockDir){
+    let lx,lz;
+    if(p.look){lx=p.look.x-p.x;lz=p.look.z-p.z}
+    else if(ball.owner===p&&!ball.held){lx=p.side==='us'?1:-1;lz=0}
+    else{lx=ball.x-p.x;lz=ball.z-p.z}
+    const l=Math.hypot(lx,lz); if(l>.5){p.fx=lx/l;p.fz=lz/l}
+  }
+  if(p.jump>0){p.jump-=dt;p.y=Math.abs(Math.sin(p.jump*8))*.45} else p.y=0;
+
+  let lean=0, y=p.y, pitch=0, pose=null;
+  if(p.dive){p.diveT=Math.min(1,p.diveT+dt/.5);const k=p.diveT;lean=p.dive*Math.sin(g.rotation.y)*1.3*k;y+=Math.sin(Math.PI*k)*.55}
+  let dy=Math.atan2(p.fx,p.fz)-g.rotation.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  const turn=dy*Math.min(1,dt*10); g.rotation.y+=turn;
+  // трюк: поза задаётся по времени и перекрывает обычный шаг
+  const tr=p.trick;
+  if(tr){
+    if(tr.ry0==null) tr.ry0=g.rotation.y;
+    tr.t+=dt; const k=Math.min(1,tr.t/tr.dur), w=Math.sin(Math.PI*k), ss=k*k*(3-2*k);
+    pose={};
+    if(tr.type==='bicycle'){            // сальто назад, удар в верхней точке
+      pitch=-TAU*ss; y+=.95*w;
+      if(k<.27){const u=k/.27;pose.thL=-1.5*u;pose.knL=.5;pose.thR=.2-.6*u;pose.knR=1.5*u}
+      else if(k<.46){pose.thL=-.4;pose.knL=.6;pose.thR=-2.2;pose.knR=0}
+      else if(k<.85){pose.thL=pose.thR=-1.3;pose.knL=pose.knR=1.7}
+      else{const u=(1-k)/.15;pose.thL=pose.thR=-1.3*u;pose.knL=pose.knR=1.7*u}
+      pose.azL=-1.5;pose.azR=1.5;pose.aL=pose.aR=0;pose.eL=pose.eR=-.2;pose.tLean=0;
+    } else if(tr.type==='volley'){      // прыжок с наклоном вбок, нога идёт по дуге
+      y+=.5*w; lean=.95*w;
+      if(k<.38){const u=k/.38;pose.thR=.7*u;pose.knR=1.3*u}
+      else if(k<.65){pose.thR=-1.55;pose.knR=0}
+      else{const u=(1-k)/.35;pose.thR=-1.55*u;pose.knR=.2}
+      pose.thL=.25*w;pose.knL=.5*w;pose.azL=-1.6*w-.07;pose.azR=1.2*w+.07;pose.aL=pose.aR=0;pose.tLean=-.1*w;
+    } else if(tr.type==='spin'){        // разворот на месте на 360 градусов
+      g.rotation.y=tr.ry0+TAU*ss;
+      pose.azL=-1.2*w-.07;pose.azR=1.2*w+.07;pose.thL=pose.thR=-.25*w;pose.knL=pose.knR=.55*w;pose.aL=pose.aR=0;
+    } else if(tr.type==='heel'){        // удар пяткой назад
+      if(k<.45){const u=k/.45;pose.thR=-.7*u;pose.knR=.2}
+      else if(k<.7){pose.thR=1.1;pose.knR=.5}
+      else{const u=(1-k)/.3;pose.thR=1.1*u;pose.knR=.5*u}
+      pose.tLean=.25*w;pose.aL=.5*w;pose.aR=-.5*w;
+    }
+    if(k>=1) p.trick=null;
+  }
+  // разминка и жесты, пока игра ждёт выбора: во время вопроса и перед пасом или ударом
+  const waiting=G.phase!=='match'||G.frozen||!!G.pick, own=ball.owner===p&&!ball.held;
+  if(!waiting||p.run||tr||p.kickT>0||p.dive||p.armsUp||p.hug||p.sad||(ball.held&&ball.owner===p)){
+    p.idle=null; if(!waiting) p.idleAt=G.ui+1+Math.random()*3.5;
+  } else if(!p.idle&&!p.moving&&!reduced&&G.ui>p.idleAt){
+    const warm=['stretch','jumps','squat','twist','legswing'], r=Math.random();
+    const type=own?(r<.7?'juggle':'twist'):gk?(r<.5?'jumps':'stretch'):p.side==='us'&&G.phase==='match'&&r<.45?'wave':warm[Math.random()*warm.length|0];
+    p.idle={type,t:0,dur:{wave:2.2,stretch:3.2,jumps:2.4,squat:3,twist:2.6,legswing:2.5,juggle:3.7}[type]};
+  }
+  let iyT=0, jugT=0;
+  const id=p.idle;
+  if(id){
+    id.t+=dt; const t=id.t, e=Math.max(0,Math.min(1,t/.3,(id.dur-t)/.3));
+    pose=pose||{};
+    if(id.type==='wave'){               // «я открыт!»: машет поднятой рукой
+      pose.azR=e*(2.45+.32*Math.sin(t*11))+.07; pose.aR=0; pose.eR=-.15;
+    } else if(id.type==='stretch'){     // руки вверх, наклоны в стороны
+      pose.azL=-2.9*e-.07; pose.azR=2.9*e+.07; pose.aL=pose.aR=0; pose.eL=pose.eR=-.1; pose.tRoll=.36*Math.sin(t*2.6)*e;
+    } else if(id.type==='jumps'){       // прыжки на месте
+      const b=Math.abs(Math.sin(t*7)); iyT=.2*b*e; pose.knL=pose.knR=.55*(1-b)*e; pose.thL=pose.thR=-.25*(1-b)*e; pose.aL=pose.aR=-.45*b*e;
+    } else if(id.type==='squat'){       // приседания
+      const q=(.5-.5*Math.cos(t*4.2))*e; pose.hipY=-.2*q; pose.thL=pose.thR=-.95*q; pose.knL=pose.knR=1.85*q; pose.aL=pose.aR=-1.3*q; pose.tLean=.25*q;
+    } else if(id.type==='twist'){       // повороты корпуса
+      pose.tTwist=.75*Math.sin(t*5)*e; pose.azL=-1.3*e-.07; pose.azR=1.3*e+.07; pose.eL=pose.eR=-1.3*e-.18; pose.aL=pose.aR=0;
+    } else if(id.type==='legswing'){    // махи ногой
+      pose.thR=-.95*Math.sin(t*5)*e; pose.knR=.15*e; pose.azL=-.55*e-.07; pose.azR=.55*e+.07;
+    } else {                            // чеканка: подбивает мяч ногой
+      const u=(t%.62)/.62, c=Math.max(0,Math.cos(TAU*u));
+      jugT=3.2*u*(1-u)*e; pose.thR=-.8*c*e; pose.knR=.45*c*e; pose.azL=-.4*e-.07; pose.azR=.4*e+.07;
+    }
+    if(t>=id.dur){p.idle=null;p.idleAt=G.ui+1.5+Math.random()*4}
+  }
+  p.iy+=(iyT-p.iy)*Math.min(1,dt*18); y+=p.iy;
+  p.jugH+=(jugT-p.jugH)*Math.min(1,dt*22);
+  g.rotation.x=pitch;
+  { const sp=Math.sin(pitch), cp=Math.cos(pitch);      // вращение вокруг таза, а не вокруг ступней
+    g.position.set(p.x-Math.sin(g.rotation.y)*HIP*sp,y+HIP*(1-cp),p.z-Math.cos(g.rotation.y)*HIP*sp); }
+  g.rotation.z+=(lean-g.rotation.z)*Math.min(1,dt*14);
+
+  // шаг
+  const ry=g.rotation.y, turning=!p.moving&&Math.abs(turn)>dt*.8;
+  let fwd=1, lat=0;
+  if(p.moving){fwd=mx*Math.sin(ry)+mz*Math.cos(ry);lat=mx*Math.cos(ry)-mz*Math.sin(ry)}
+  const ampT=p.moving?clamp(.26+p.v*.1,.3,1):turning?.2:0;
+  p.amp+=(ampT-p.amp)*Math.min(1,dt*(ampT>p.amp?12:9));
+  const A=p.amp, prev=Math.floor(p.phase/Math.PI);
+  if(p.moving) p.phase+=step*TAU/(4*HIP*Math.sin(Math.max(.3,A)*.95)*(1+p.v*.09));
+  else if(turning) p.phase+=Math.abs(turn)*2.4;
+  if(p.moving&&p.v>2.5&&Math.floor(p.phase/Math.PI)!==prev) sfx.step(p);
+  const s=Math.sin(p.phase), c=Math.cos(p.phase);
+  let thL=-A*s*fwd, thR=A*s*fwd, zL=A*s*lat*.7, zR=-A*s*lat*.7;
+  let knL=A*(.25+1.05*Math.max(0,c)), knR=A*(.25+1.05*Math.max(0,-c));
+  let aL=A*.9*s*fwd, aR=-A*.9*s*fwd, eL=-(.18+.95*A), eR=eL, azL=-.07, azR=.07;
+  let tLean=A*.22*fwd, tTwist=s*.2*A*fwd, hipY=0, headX=0, tRoll=0;
+  let by=Math.abs(s)*A*(p.v>3?.085:.02)-Math.abs(s)*(1-Math.cos(A*.8))*.2;
+  if(A<.05){const b=Math.sin(G.t*1.7+p.ph);by+=b*.008;aL+=b*.03;aR-=b*.03;tLean+=b*.012}
+  // стойка вратаря: колени согнуты, руки в стороны
+  const cT=gk&&!p.dive&&!p.armsUp&&!p.sad&&!ball.held&&G.phase==='match'?1:0;
+  p.crouch+=(cT-p.crouch)*Math.min(1,dt*6);
+  if(p.crouch>.01){const q=p.crouch;thL-=.45*q;thR-=.45*q;knL+=.9*q;knR+=.9*q;hipY-=.065*q;tLean+=.3*q;azL-=.7*q;azR+=.7*q;eL-=.5*q;eR-=.5*q;by+=Math.sin(G.t*5+p.ph)*.012*q}
+  // удар правой ногой
+  if(p.kickT>0){
+    p.kickT-=dt; const k=1-Math.max(0,p.kickT)/KICK;
+    if(k<.32){const u=k/.32;thR=u;knR=1.5*u;tLean=-.12*u}
+    else if(k<.55){const u=(k-.32)/.23;thR=1-2.3*u;knR=1.5*(1-u)+.1;tLean=-.12+.3*u}
+    else{const u=(k-.55)/.45;thR=-1.3*(1-u);knR=.1;tLean=.18*(1-u)}
+    const w=Math.sin(Math.PI*k); thL=.12*w; knL=.25*w; azL=-.07-1.05*w; aR=.6*w; aL=-.3*w; tTwist=.25*w; zL=zR=0;
+  }
+  if(p.armsUp||p.dive){aL=aR=0;eL=eR=-.1;azL=-2.7;azR=2.7}
+  if(p.hug){aL=aR=-1.4;eL=eR=-.45;azL=-.38;azR=.38;tLean+=.14}       // обнимает: руки вперёд и в стороны, на плечи друга
+  if(p.sad&&!p.dive){headX=.5;tLean+=.14;eL=eR=-.05}
+  if(ball.held&&ball.owner===p&&!p.dive){aL=aR=-1.0;eL=eR=-1.1;azL=.25;azR=-.25}
+  if(pose){
+    const pv=(v,d)=>v==null?d:v;
+    thL=pv(pose.thL,thL);thR=pv(pose.thR,thR);knL=pv(pose.knL,knL);knR=pv(pose.knR,knR);
+    aL=pv(pose.aL,aL);aR=pv(pose.aR,aR);azL=pv(pose.azL,azL);azR=pv(pose.azR,azR);eL=pv(pose.eL,eL);eR=pv(pose.eR,eR);
+    tLean=pv(pose.tLean,tLean);zL=zR=0;tTwist=pv(pose.tTwist,0);hipY=pv(pose.hipY,hipY);tRoll=pv(pose.tRoll,0);
+  }
+  // голова следит за мячом
+  let hy=0;
+  if(!p.sad&&!(p.run&&p.moving)&&ball.owner!==p){hy=Math.atan2(ball.x-p.x,ball.z-p.z)-ry;hy=clamp(Math.atan2(Math.sin(hy),Math.cos(hy)),-1.1,1.1)}
+  if(ball.owner===p&&!ball.held) headX=.16;
+
+  const e=Math.min(1,dt*20), ez=(o,k,v)=>{o.rotation[k]+=(v-o.rotation[k])*e};
+  ez(m.legL,'x',thL); ez(m.legR,'x',thR); ez(m.legL,'z',zL); ez(m.legR,'z',zR);
+  ez(m.kneeL,'x',knL); ez(m.kneeR,'x',knR);
+  ez(m.armL,'x',aL); ez(m.armR,'x',aR); ez(m.armL,'z',azL); ez(m.armR,'z',azR);
+  ez(m.elbL,'x',eL); ez(m.elbR,'x',eR);
+  ez(m.torso,'x',tLean); ez(m.torso,'y',tTwist); ez(m.torso,'z',tRoll);
+  m.head.rotation.y+=(hy-tTwist-m.head.rotation.y)*Math.min(1,dt*6);
+  m.head.rotation.x+=(headX-m.head.rotation.x)*Math.min(1,dt*6);
+  m.body.position.y+=(HIP+hipY+by-m.body.position.y)*Math.min(1,dt*24);
+  // пятно тени под ногами «приклеивает» игрока к траве
+  const bs=1-Math.min(.45,y*.5)+(p.dive?p.diveT*.5:0);
+  p.blob.position.set(p.x-Math.cos(ry)*g.rotation.z*.75,.024,p.z+Math.sin(ry)*g.rotation.z*.75); p.blob.scale.set(bs,bs,1);
+}
+/* Игроки — плотные: если двое оказались ближе ширины тела, их разводит в стороны. */
+const BODY=.62;
+function separate(){
+  for(let i=0;i<players.length;i++) for(let j=i+1;j<players.length;j++){
+    const a=players[i], b=players[j]; if(a.dive||b.dive||a.trick||b.trick) continue;
+    let dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx,dz); if(d>=BODY) continue;
+    if(d<1e-3){dx=1;dz=0;d=1}
+    const push=(BODY-d)/2, ux=dx/d, uz=dz/d, wa=a.lockDir?0:b.lockDir?2:1, wb=2-wa;      // вратарей с места не сдвигаем
+    a.x-=ux*push*wa; a.z-=uz*push*wa; b.x+=ux*push*wb; b.z+=uz*push*wb;
+  }
+}
+const vh=new THREE.Vector3(), trail=[], trailP={x:0,z:0,h:0};
+let trailI=0;
+function updBall(dt){
+  const px=ball.x, pz=ball.z;
+  if(ball.fly){
+    const f=ball.fly; f.t+=dt; const k=Math.min(1,f.t/f.dur);
+    ball.x=f.x0+(f.x1-f.x0)*k; ball.z=f.z0+(f.z1-f.z0)*k;
+    if(f.bend){const dx=f.x1-f.x0,dz=f.z1-f.z0,l=Math.hypot(dx,dz)||1,o=f.bend*Math.sin(Math.PI*k);ball.x-=dz/l*o;ball.z+=dx/l*o}
+    if(f.spin) ballMesh.rotation.y+=dt*f.spin;
+    ball.h=f.h0+(f.h1-f.h0)*k+(f.hop?f.arc*Math.abs(Math.sin(Math.PI*k*3))*Math.pow(1-k,1.3)*2.2:4*f.arc*k*(1-k));
+    ballMesh.position.set(ball.x,BALL_R+ball.h,ball.z);
+    if(k>=1){ball.fly=null;if(f.gen===G.gen)f.res()}
+  } else if(ball.owner&&ball.held){
+    const o=ball.owner; o.g.updateMatrixWorld();
+    if(o.dive||o.armsUp) vh.set(0,1.9,.05); else vh.set(0,1.12,.36);
+    vh.applyMatrix4(o.g.matrixWorld);
+    ball.x=vh.x; ball.z=vh.z; ball.h=Math.max(0,vh.y-BALL_R);
+    ballMesh.position.copy(vh);
+  } else {
+    if(ball.owner){
+      const o=ball.owner, r=.62+(o.moving?Math.sin(o.phase)*.16:0);
+      ball.x=o.x+o.fx*r; ball.z=o.z+o.fz*r; ball.h=o.jugH>.004?o.jugH:0;
+    }
+    ballMesh.position.set(ball.x,BALL_R+ball.h,ball.z);
+  }
+  const mv=Math.hypot(ball.x-px,ball.z-pz);
+  if(mv>.0005&&mv<2&&!ball.held){ballMesh.rotation.z-=(ball.x-px)/BALL_R*.5;ballMesh.rotation.x+=(ball.z-pz)/BALL_R*.5}
+  const bs=1-Math.min(.6,ball.h*.25);
+  ballBlob.position.set(ball.x,.026,ball.z); ballBlob.scale.set(bs,bs,1);
+  // след за мячом на красивых ударах
+  if(ball.fly&&ball.fly.trail&&Math.hypot(ball.x-trailP.x,ball.z-trailP.z,ball.h-trailP.h)>.28){
+    const t=trail[trailI++%trail.length]; t.life=1; t.m.position.copy(ballMesh.position);
+    trailP.x=ball.x; trailP.z=ball.z; trailP.h=ball.h;
+  }
+  for(const t of trail) if(t.life>0){
+    t.life-=dt/.2; t.m.visible=t.life>0; t.m.material.opacity=.5*Math.max(0,t.life); t.m.scale.setScalar(.3+.7*Math.max(0,t.life));
+  }
+}
+
+/* ───────────── Камера, подсказки, кадр ───────────── */
+const v3=new THREE.Vector3();
+function toScreen(x,y,z){
+  v3.set(x,y,z).project(camera);
+  return {x:(v3.x*.5+.5)*L.cw+L.cl,y:(-v3.y*.5+.5)*L.ch,ok:v3.z<1};
+}
+function updCamera(dt){
+  G.lookS+=(G.look-G.lookS)*Math.min(1,dt*2.2);
+  let fx,fz;
+  G.cineS=(G.cineS||0)+((G.cine?1:0)-(G.cineS||0))*Math.min(1,dt*4.5);
+  const cs=G.cineS, zm=1-.45*cs;
+  if(G.phase==='match'){fx=clamp(ball.x+G.lookS*3.5*(1-.5*cs),-14.5-3*cs,14.5+3*cs);fz=ball.z*(.55+.35*cs)}
+  else{fx=Math.sin(G.ui*.13)*7;fz=0}
+  const e=Math.min(1,dt*(3+3*cs));
+  camT.x+=(fx-camT.x)*e; camT.z+=(fz-camT.z)*e;
+  const k=L.k;
+  camera.position.set(camT.x-G.lookS*12*k*zm,6.4*k*zm,camT.z+13.5*k*zm);
+  if(G.shake>0&&!reduced){G.shake=Math.max(0,G.shake-dt);const a=G.shake*.35;camera.position.x+=(Math.random()-.5)*a;camera.position.y+=(Math.random()-.5)*a}
+  const lx=camT.x+G.lookS*1.5, ly=1.3+ball.h*.25*cs, lz=camT.z-2*zm;
+  { // поворот камеры пальцем или мышью: вращаем вокруг точки, на которую смотрим; на время трюка возвращаемся к обычному виду
+    const f=Math.min(1,dt*10), w=1-cs;
+    orb.ys+=(orb.yaw-orb.ys)*f; orb.ps+=(orb.pitch-orb.ps)*f; orb.zs+=(orb.zoom-orb.zs)*f;
+    const ox=camera.position.x-lx, oy=camera.position.y-ly, oz=camera.position.z-lz;
+    const r=Math.hypot(ox,oz), len=Math.hypot(r,oy)*(1+(orb.zs-1)*w);
+    const az=Math.atan2(ox,oz)+orb.ys*w, el=clamp(Math.atan2(oy,r)+orb.ps*w,.12,1.25);
+    camera.position.set(lx+Math.sin(az)*Math.cos(el)*len, ly+Math.sin(el)*len, lz+Math.cos(az)*Math.cos(el)*len);
+  }
+  camera.lookAt(lx,ly,lz);
+  sun.position.set(camT.x-16,19,camT.z+3); sun.target.position.set(camT.x,0,camT.z);
+}
+function updHints(){
+  const h=G.holder, match=G.phase==='match';
+  const showH = match&&h&&ball.owner===h&&(G.targets||G.aim||G.pick);
+  ringHolder.visible=!!showH; youCone.visible=!!showH;
+  if(showH){ringHolder.position.set(h.x,.05,h.z);youCone.position.set(h.x,2.98+Math.sin(G.ui*5)*.08,h.z);youCone.rotation.y=G.ui*2}
+  ringT.forEach((r,i)=>{
+    const t=match&&G.targets&&G.targets[i]; r.visible=!!t;
+    if(t){const s=(G.hover===t?1.25:1)+Math.sin(G.ui*6)*.06;r.position.set(t.x,.05,t.z);r.scale.set(s,s,1)}
+  });
+  // пунктир от мяча до партнёра или ворот
+  const a = G.aim || (match&&G.hover&&h ? {x:G.hover.x,z:G.hover.z} : null);
+  const n=dashes.length;
+  if(a&&h){
+    dashMat.color.setHex(G.aimRival?0xff8a7a:0xffffff);
+    const x0=ball.x,z0=ball.z,x1=a.x,z1=a.z,dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz)||1;
+    const cx=(x0+x1)/2+dz*.12, cz=(z0+z1)/2-dx*.12;
+    const used=Math.min(n,Math.max(4,Math.round(len/1.1))), flow=reduced?0:(G.ui*.9)%1;
+    const pt=t=>{const u=1-t;return[u*u*x0+2*u*t*cx+t*t*x1,u*u*z0+2*u*t*cz+t*t*z1]};
+    dashes.forEach((d,i)=>{
+      const t=(i+flow)/used;
+      if(i>=used||t<.07||t>.88){d.visible=false;return}
+      const p=pt(t), q=pt(t+.01);
+      d.visible=true; d.position.set(p[0],.06,p[1]); d.rotation.y=Math.atan2(-(q[1]-p[1]),q[0]-p[0]);
+    });
+    const p=pt(.93), q=pt(.94);
+    arrowHead.visible=true; arrowHead.position.set(p[0],.06,p[1]); arrowHead.rotation.y=Math.atan2(-(q[1]-p[1]),q[0]-p[0]);
+  } else { for(const d of dashes) d.visible=false; arrowHead.visible=false }
+  // подписи с именами
+  if(T) for(const p of T.us.att){
+    const isT=match&&G.targets&&G.targets.includes(p), isH=showH&&p===h;
+    if(!isT&&!isH){p.tag.hidden=true;continue}
+    const s=toScreen(p.x,isH?3.3:2.5,p.z);
+    p.tag.hidden=!s.ok; p.tag.className='tag'+(isH?' you':'')+(G.hover===p?' on':'');
+    p.tag.style.left=s.x.toFixed(1)+'px'; p.tag.style.top=s.y.toFixed(1)+'px';
+  }
+}
+function update(dt){
+  G.ui+=dt;
+  if(!G.frozen){
+    dt*=G.slow;
+    G.t+=dt;
+    for(const p of players) updPlayer(p,dt);
+    separate();
+    updBall(dt);
+    G.netL-=dt; G.netR-=dt;
+    netR.position.x = G.netR>0&&!reduced ? Math.sin(G.ui*40)*.12*G.netR : 0;
+    netL.position.x = G.netL>0&&!reduced ? Math.sin(G.ui*40)*.12*G.netL : 0;
+    for(const c of confetti) if(c.m.visible){
+      c.m.position.y+=c.vy*dt; c.m.position.x+=c.vx*dt; c.m.position.z+=c.vz*dt;
+      c.m.rotation.x+=c.sp*dt; c.m.rotation.y+=c.sp*.7*dt;
+      if(c.m.position.y<.05) c.m.visible=false;
+    }
+    for(const g of clouds){g.position.x+=dt*.5;if(g.position.x>200)g.position.x=-200}
+    for(const p of puffs) if(p.m.visible){
+      p.t+=dt; const k=p.t/.55;
+      if(k>=1){p.m.visible=false;continue}
+      p.m.position.x+=p.vx*dt; p.m.position.y+=p.vy*dt; p.m.position.z+=p.vz*dt; p.vy-=2.2*dt;
+      p.m.scale.setScalar(.5+k*1.3); p.m.material.opacity=.6*(1-k);
+    }
+    if(timers.length){
+      const due=timers.filter(t=>t.t<=G.t); timers=timers.filter(t=>t.t>G.t);
+      for(const t of due) if(t.gen===G.gen) t.res();
+    }
+  } else {
+    // игра на паузе из-за вопроса, но игроки не замирают: разминаются и ждут
+    for(const p of players) updPlayer(p,dt);
+    separate();
+    updBall(dt);
+  }
+  birds.forEach((b,i)=>{
+    b.a+=dt*b.sp;
+    b.g.position.set(Math.cos(b.a)*b.R,b.h+Math.sin(b.a*3)*1.2,-34+Math.sin(b.a)*b.R*.5);
+    b.g.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a)*.5);
+    const f=reduced?.2:Math.sin(G.ui*9+i*2)*.65; b.l.rotation.z=f; b.r.rotation.z=f;
+  });
+  if(!reduced) cloths.forEach((g,i)=>{g.rotation.x=Math.sin(G.ui*1.4+i*1.3)*.13});
+  updCamera(dt); updHints();
+}
+let lastTs=0;
+function frame(ts){
+  const dt=Math.min(.05,((ts-lastTs)/1000)||0); lastTs=ts;
+  update(dt); renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+const sleep = s => new Promise(res=>timers.push({t:G.t+s,res,gen:G.gen}));
+function ballTo(x,z,o){
+  o=o||{};
+  return new Promise(res=>{ball.owner=null;ball.fly={x0:ball.x,z0:ball.z,h0:ball.h,x1:x,z1:z,h1:o.h1||0,arc:o.arc||0,bend:o.bend||0,spin:o.spin||0,trail:!!o.trail&&!reduced,t:0,dur:o.dur||.6,res,gen:G.gen}});
+}
+
+/* ───────────── Интерфейс ───────────── */
+let bannerTimer=0;
+function banner(text,cls,dur){
+  bannerEl.firstElementChild.textContent=tr(text);
+  bannerEl.className=''; void bannerEl.offsetWidth;
+  bannerEl.className='show '+(cls||'');
+  clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(()=>{bannerEl.className=''},(dur||1.5)*1000);
+}
+function updateHud(){
+  $('#name-us').textContent=G.team; $('#name-them').textContent=tr(CFG.rivalName);
+  $('#n-us').textContent=G.us; $('#n-them').textContent=G.them;
+  app.style.setProperty('--us',G.kit.shirt);
+  let h='';
+  for(let i=0;i<CFG.attacks;i++) h+='<i class="pip'+(i<G.attack?' done':i===G.attack?' now':'')+'"></i>';
+  const att=$('#att'); att.innerHTML=h;
+  att.setAttribute('aria-label',tf('Атака {0} из {1}',Math.min(G.attack+1,CFG.attacks),CFG.attacks));
+}
+function sideWord(h,p,ts){
+  const dz=p.z-h.z, a=Math.abs(dz);
+  if(a<1.2) return tr('рядом');
+  const far=ts.some(q=>q!==p&&(q.z-h.z)*dz>0&&Math.abs(q.z-h.z)>=1.2&&Math.abs(q.z-h.z)<a);
+  return tr(dz<0?(far?'на левом краю':'слева'):(far?'на правом краю':'справа'));
+}
+function choosePass(){
+  return new Promise(res=>{
+    const gen=G.gen, h=G.holder;
+    const ts=T.us.att.filter(p=>p!==h).sort((a,b)=>a.z-b.z);
+    G.targets=ts;
+    dock.className='';
+    dock.innerHTML='<div class="card choose"><p class="prompt">'+esc(tf('Мяч у {0}. Кому отдашь пас?',h.gen))+'</p><div class="btns">'+
+      ts.map((p,i)=>'<button class="btn'+['',' alt',' third'][i%3]+'" type="button" data-key data-i="'+i+'"><span class="key">'+(i+1)+'</span><span>'+esc(p.name)+' <small>'+sideWord(h,p,ts)+'</small></span></button>').join('')+
+      '</div></div>';
+    G.pick=p=>{if(gen!==G.gen)return;G.pick=null;G.targets=null;G.hover=null;cv.style.cursor='';dock.innerHTML='';res(p)};
+    dock.querySelectorAll('button').forEach(b=>{
+      const p=ts[+b.dataset.i];
+      b.onclick=()=>{if(G.pick)G.pick(p)};
+      b.onmouseenter=b.onfocus=()=>{G.hover=p};
+      b.onmouseleave=b.onblur=()=>{if(G.hover===p)G.hover=null};
+    });
+  });
+}
+function chooseShot(){
+  return new Promise(res=>{
+    const gen=G.gen, h=G.holder, kinds=['low','top'];
+    G.pick=k=>{if(gen!==G.gen)return;G.pick=null;dock.innerHTML='';res(k)};
+    dock.className='';
+    dock.innerHTML='<div class="card choose"><p class="prompt">'+esc(tf('{0} перед воротами. Как пробьёшь?',h.name))+'</p><div class="btns">'+
+      '<button class="btn" type="button" data-key data-i="0"><span class="key">1</span><span>'+tr('Удар низом')+'</span></button>'+
+      '<button class="btn alt" type="button" data-key data-i="1"><span class="key">2</span><span>'+tr('Удар под перекладину')+'</span></button></div></div>';
+    dock.querySelectorAll('button').forEach(b=>{b.onclick=()=>{if(G.pick)G.pick(kinds[+b.dataset.i])}});
+  });
+}
+/* Вопросы идут по порядку списка, один за другим. Когда список кончается, он начинается сначала.
+   Место в списке запоминается, поэтому новый матч продолжает со следующего вопроса. */
+function nextQ(){
+  const n=QUESTIONS.length, q=QUESTIONS[G.qi%n];
+  G.qi=(G.qi+1)%n; prefs.save();
+  return q;
+}
+const BULB='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="11" fill="#ffc83d" stroke="#fff" stroke-width="2.5"/><path d="M15 27h10v5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z" fill="#dfe6ff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 1v3M5 6l2.2 2.2M35 6l-2.2 2.2M1.5 17h3M35.5 17h3" stroke="#ffc83d" stroke-width="2.8" stroke-linecap="round"/></svg>';
+const BOOK='<svg viewBox="0 0 38 30" aria-hidden="true"><path d="M2 5c5-3 11-3 17 0v21c-6-3-12-3-17 0z" fill="#fff" stroke="#8a6242" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 5c-5-3-11-3-17 0v21c6-3 12-3 17 0z" fill="#fff" stroke="#8a6242" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 10c3-1 6-1 9 0M6 15c3-1 6-1 9 0M23 10c3-1 6-1 9 0M23 15c3-1 6-1 9 0" stroke="#c9b98c" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+/* Вопрос: игра замирает, показывает ситуацию и два принципа, возвращает true при верном выборе. */
+function ask(q,kind,target){
+  return new Promise(res=>{
+    const gen=G.gen; q=loc(q);
+    G.frozen=true; app.classList.add('freeze'); sfx.duck(true);
+    G.aim = target ? {x:target.x,z:target.z} : {x:HX,z:0};
+    G.aimRival = kind==='defend'; sfx.pop();
+    const order=shuffle([0,1]), LET=[tr('А'),tr('Б')];
+    dock.className='q-mode';
+    dock.innerHTML='<div class="card q"><div class="q-head">'+BOOK+'<h2>'+tr('Вопрос')+'</h2><span class="q-kind">'+tr(kind==='pass'?'перед пасом':kind==='shot'?'перед ударом':'бьют соперники')+'</span>'+(DEMO?'<span class="q-demo">'+tr('пример')+'</span>':'')+'</div>'+
+      '<div class="q-top"><button class="q-pic" type="button" aria-label="'+tr('Картинка к ситуации: увеличить или уменьшить')+'"><img src="img/'+q.id+'.jpg" alt=""></button>'+
+      '<div class="q-txt"><p class="q-sit">'+esc(q.situation)+'</p><p class="q-ask">'+esc(q.ask||tr('Какой принцип здесь важнее?'))+'</p></div></div><div class="opts">'+
+      order.map((oi,i)=>'<button class="opt '+(i?'b':'a')+'" type="button" data-key data-i="'+i+'"><span class="badge">'+LET[i]+'</span><span class="ref">'+esc(q.options[oi].ref)+'</span><span class="verse">'+esc(q.options[oi].text)+'</span></button>').join('')+
+      '</div><div class="q-result" hidden><p class="verdict"></p><div class="moral">'+BULB+'<div><span class="lab">'+tr('Вывод')+'</span><p class="why"></p></div></div>'+
+      '<button class="btn primary go wait" type="button" disabled><span>'+tr('Смотреть момент')+'</span></button></div></div>';
+    dock.scrollTop=0;
+    const pic=dock.querySelector('.q-pic');
+    pic.onclick=()=>pic.classList.toggle('big');
+    pic.firstChild.onerror=()=>pic.remove();          // нет картинки — карточка остаётся без неё
+    const opts=[...dock.querySelectorAll('.opt')], result=dock.querySelector('.q-result');
+    let ok=false, answered=false;
+    opts.forEach((b,i)=>{b.onclick=()=>{
+      if(gen!==G.gen||answered) return;
+      answered=true; ok = order[i]===q.correct;
+      opts.forEach((o,j)=>{
+        o.disabled=true; o.removeAttribute('data-key');
+        if(order[j]===q.correct){o.classList.add('right');o.insertAdjacentHTML('beforeend','<span class="mark">'+tr('Важнее здесь')+'</span>')}
+        else if(j===i){o.classList.add('wrong');o.insertAdjacentHTML('beforeend','<span class="mark">'+tr('Не сейчас')+'</span>')}
+        else o.classList.add('dim');
+      });
+      const v=result.querySelector('.verdict');
+      v.className='verdict '+(ok?'ok':'no');
+      const R={pass:['Верно! Пас дойдёт до друга.','Соперник перехватит мяч.'],shot:['Верно! Удар будет точным.','Вратарь поймает мяч.'],defend:['Верно! Наш вратарь поймает мяч.','Соперник забьёт.']}[kind];
+      v.textContent = ok ? tr(R[0]) : tr('Здесь важнее другой принцип. ')+tr(R[1]);
+      result.querySelector('.why').textContent=q.why||'';
+      result.hidden=false;
+      ok?sfx.ok():sfx.bad();
+      // кнопка включается через пару секунд, чтобы вывод успели прочитать
+      const go=result.querySelector('.go'), wait=clamp(1100+(q.why||'').length*26,1800,3400);
+      go.style.setProperty('--wait',wait+'ms'); go.scrollIntoView({block:'nearest'});
+      setTimeout(()=>{if(gen!==G.gen||!go.isConnected)return;go.disabled=false;go.classList.remove('wait');go.focus({preventScroll:true})},wait);
+    }});
+    result.querySelector('.go').onclick=()=>{
+      if(gen!==G.gen||!answered) return;
+      G.log.push({id:q.id,ok,a:G.attack,r:kind==='defend'&&!G.rivalDone&&G.attack===CFG.rivalAttackBefore?1:0});
+      G.streak = ok ? G.streak+1 : 0;
+      G.frozen=false; app.classList.remove('freeze'); sfx.duck(false); G.aim=null; G.aimRival=false; dock.innerHTML=''; dock.className=''; sfx.click();
+      res(ok);
+    };
+  });
+}
+
+/* ───────────── Эпизоды матча ───────────── */
+/* Трюки. Верный ответ награждается красивым исполнением: удар через себя, с лёту,
+   с разворота, кручёный или пушечный, с замедлением и приближением камеры.
+   При системной настройке «меньше движения» трюков и приближения нет. */
+const bags={shot:[],pass:[]};
+const FORCE=new URLSearchParams(location.search).get('trick');     // для проверки: ?trick=bicycle
+function draw(kind,list){
+  if(list.includes(FORCE)) return FORCE;
+  if(!bags[kind].length) bags[kind]=shuffle(list.slice());
+  return bags[kind].pop();
+}
+function cine(on){ G.cine=!!on&&!reduced; app.classList.toggle('cine',G.cine) }
+const TRICKS={bicycle:'Удар через себя!',volley:'Удар с лёту!',spin:'Удар с разворота!',curve:'Кручёный удар!',power:'Пушечный удар!',
+  heel:'Пас пяткой!',lob:'Пас верхом!',spinpass:'Пас с разворота!'};
+/* Разыгрывает трюк до момента удара по мячу и возвращает параметры полёта. */
+async function trickShot(h,name,tz,top){
+  const o={dur:.45,arc:top?.5:.1,slow:.4,bend:0,spin:0};
+  cine(true); sfx.whoosh();
+  if(name==='bicycle'){
+    // подбрасывает мяч, поворачивается спиной к воротам и бьёт в сальто назад
+    h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
+    ballTo(h.x+.4,h.z,{dur:.62,arc:.55,h1:1.8});
+    h.look={x:h.x-6,z:h.z};
+    await sleep(.36);
+    G.slow=.3; h.trick={type:'bicycle',t:0,dur:.8};
+    await sleep(.27);
+    sfx.shot(); o.arc=top?.2:0; o.dur=.5; o.slow=.3;
+  } else if(name==='volley'){
+    // подбрасывает мяч перед собой и бьёт с лёту в прыжке
+    h.kickT=KICK; await sleep(KICK*.5); sfx.kick();
+    ballTo(h.x+.85,h.z,{dur:.55,arc:.45,h1:.95});
+    await sleep(.3);
+    G.slow=.35; h.trick={type:'volley',t:0,dur:.6};
+    await sleep(.26);
+    sfx.shot(); o.arc=top?.3:0; o.slow=.35;
+  } else if(name==='spin'){
+    ball.owner=null; h.trick={type:'spin',t:0,dur:.5};
+    await sleep(.5);
+    G.slow=.45; await kickBy(h,HX,tz,true);
+  } else if(name==='curve'){
+    G.slow=.5; await kickBy(h,HX,tz,true);
+    o.dur=.7; o.arc=top?.6:.15; o.bend=Math.sign(tz)*2.1; o.spin=28; o.slow=.36;
+  } else {
+    // пушечный: разбег в три шага и удар с ходу
+    const x0=h.x; ball.owner=null; h.wob=false; h.lockDir=true; h.fx=1; h.fz=0;
+    h.speed=6; h.ax=x0-1.7; await sleep(.55);
+    h.speed=11; h.ax=x0; await sleep(.2);
+    G.slow=.5; h.kickT=KICK; await sleep(KICK*.5);
+    sfx.shot(); puff(ball.x,ball.z,8); G.shake=.25; h.lockDir=false;
+    o.dur=.32; o.arc=top?.25:.05; o.slow=.24;
+  }
+  return o;
+}
+async function kickBy(p,x,z,hard){
+  p.look={x,z}; p.kickT=KICK;
+  await sleep(KICK*.5);
+  hard?sfx.shot():sfx.kick(); puff(ball.x,ball.z,hard?5:3);
+}
+async function pass(to){
+  const h=G.holder, dist=Math.hypot(to.x-h.x,to.z-h.z);
+  const PT=['heel','lob','spinpass'], name=!reduced&&(PT.includes(FORCE)||Math.random()<.5)?draw('pass',PT):null;
+  let fo={dur:clamp(dist/15,.45,1),arc:dist*.03,hop:true};
+  if(name==='heel'){
+    // поворачивается спиной к партнёру и отдаёт пяткой
+    ball.owner=null; h.look={x:2*h.x-to.x,z:2*h.z-to.z};
+    await sleep(.32);
+    cine(true); G.slow=.55; h.trick={type:'heel',t:0,dur:.4};
+    await sleep(.2); sfx.kick(); puff(ball.x,ball.z,3);
+    fo.trail=true;
+  } else if(name==='lob'){
+    cine(true); await kickBy(h,to.x,to.z); G.slow=.55;
+    fo={dur:clamp(dist/10,.7,1.3),arc:dist*.28,trail:true};
+  } else if(name==='spinpass'){
+    ball.owner=null; h.trick={type:'spin',t:0,dur:.5};
+    await sleep(.5);
+    cine(true); G.slow=.6; await kickBy(h,to.x,to.z);
+    fo.trail=true;
+  } else await kickBy(h,to.x,to.z);
+  if(name) banner(TRICKS[name],'good',1.5);
+  await ballTo(to.x-.5,to.z,fo);
+  G.slow=1; cine(false);
+  h.look=null; ball.owner=to; G.holder=to; sfx.trap();
+  if(!name) banner(G.streak>=3&&G.streak%2===1?tf('Серия: {0} подряд!',G.streak):'Точный пас!','good',1.1);
+}
+async function intercept(to){
+  const h=G.holder, m=T.them.m.find(x=>x.mark===to)||T.them.m[0];
+  const ix=h.x+(to.x-h.x)*.72, iz=h.z+(to.z-h.z)*.72;
+  m.wob=false; m.speed=11; m.ax=ix+.3; m.az=iz;
+  const dist=Math.hypot(ix-h.x,iz-h.z);
+  await kickBy(h,to.x,to.z);
+  await ballTo(ix,iz,{dur:clamp(dist/15,.4,.8),arc:dist*.03,hop:true});
+  h.look=null; ball.owner=m; G.look=-1; sfx.trap();
+  banner('Перехват!','bad',1.2); sfx.lost();
+  await sleep(.8);
+}
+/* После перехвата соперники убегают в контратаку. */
+async function counter(){
+  const m=ball.owner, f=T.them.press;
+  const tx=Math.max(m.x-11,-7), tz=1.2;
+  f.wob=false; f.speed=9.5; f.ax=tx; f.az=tz;
+  for(const a of T.us.att){a.wob=false;a.speed=6;a.ax=Math.max(a.ax-9,-9)}
+  await kickBy(m,tx,tz);
+  await ballTo(tx+.4,tz,{dur:1,arc:2.6});
+  m.look=null; ball.owner=f; sfx.trap();
+  await rivalShot(f);
+}
+/* Соперник выходит к нашим воротам. Перед ударом — вопрос:
+   верный ответ, и вратарь поймает мяч; неверный — гол. */
+async function rivalShot(f){
+  const gk=T.us.gk;
+  f.wob=false; f.speed=8.5; f.ax=-12.5; f.az=.4;
+  await sleep(Math.max(.5,(f.x+12.5)/8.5+.25));
+  const ok=await ask(nextQ('defend'),'defend',{x:-HX,z:0});
+  const s=Math.random()<.5?-1:1;
+  gk.wob=false; gk.speed=6;
+  if(ok){
+    await kickBy(f,-HX,s*1.5,true);
+    gk.dive=s; gk.diveT=0; gk.az=s*1.2;
+    G.slow=.32; cine(true); sfx.whoosh();
+    await ballTo(-18.9,s*1.75,{dur:.45,arc:.1,h1:.5,trail:true});
+    G.slow=1; cine(false); ball.owner=gk; ball.held=true; sfx.catch();
+    banner('Вратарь поймал мяч!','good',1.7); sfx.yes();
+    f.sad=true;
+    for(const a of T.us.att){a.armsUp=true;a.jump=.8}
+    await sleep(2.1);
+  } else {
+    await kickBy(f,-HX,s*1.7,true);
+    gk.dive=-s; gk.diveT=0; gk.az=-s*1.5;
+    G.slow=.6;
+    await ballTo(-HX-.9,s*1.7,{dur:.45,arc:.3,h1:.3});
+    G.slow=1; G.netL=.7; G.them++; updateHud(); sfx.net();
+    ballTo(-HX-1,s*1.7,{dur:.3,h1:0});
+    banner('Гол соперников','bad',1.6); sfx.lost();
+    for(const a of T.us.att) a.sad=true;
+    for(const r of [...T.them.m,f]){r.armsUp=true;r.jump=1.3}
+    await sleep(2.1);
+  }
+}
+/* Отдельная атака соперников: её нельзя избежать, можно только отбить. */
+async function rivalAttack(){
+  G.startUs=G.us; G.startThem=G.them;
+  resetAttack(); updateHud();
+  const ms=T.them.m, f=T.them.press;
+  place(ms[1],.7,0); place(f,-1.5,4.5); place(ms[0],2.5,-6); place(ms[2],3,7.5);
+  T.us.att.forEach((a,i)=>place(a,-5.5-(i%2)*2,a.lane*.9));
+  for(const a of T.us.att) a.fx=1;
+  ball.owner=ms[1]; G.holder=T.us.att[1]; G.look=-1; G.lookS=-1; camT.x=-3;
+  cv.style.opacity='1';
+  await sleep(.6);
+  sfx.start(); banner(tf('Атакуют {0}',tr(CFG.rivalName)),'bad',1.4);
+  await sleep(1.3);
+  f.wob=false; f.speed=8; f.ax=-6.5; f.az=2.6;
+  for(const a of T.us.att){a.wob=false;a.speed=5.5;a.ax-=5}
+  for(const r of ms){r.wob=false;r.speed=6;r.ax-=6}
+  await kickBy(ms[1],-6.5,2.6);
+  await ballTo(-6,2.6,{dur:.8,arc:.3,hop:true});
+  ms[1].look=null; ball.owner=f; sfx.trap();
+  await rivalShot(f);
+}
+async function goal(kind){
+  const h=G.holder, gk=T.them.gk, s=Math.random()<.5?-1:1, top=kind==='top', tz=s*1.7;
+  const name=reduced?null:draw('shot',['bicycle','volley','spin','curve','power']);
+  const dive=()=>{gk.dive=-s; gk.diveT=0; gk.az=-s*1.5};
+  let o={dur:.45,arc:top?.5:.1,slow:.55};
+  gk.wob=false; gk.speed=5;
+  if(name){ o=await trickShot(h,name,tz,top); dive(); banner(TRICKS[name],'good',1.8) }
+  else{ await kickBy(h,HX,tz,true); dive() }
+  G.slow=o.slow;
+  await ballTo(HX+.9,tz,{dur:o.dur,arc:o.arc,h1:top?1.5:.08,bend:o.bend,spin:o.spin,trail:!!name});
+  G.slow=1; cine(false); G.netR=.8; G.us++; updateHud(); G.shake=.4;
+  banner('ГОЛ!','goal',2.1); sfx.net(); sfx.cheer();
+  // все бегут к тому, кто забил, встают вокруг него вплотную и обнимают
+  const cx=clamp(h.x-4,-HX+2,HX-2), cz=clamp(h.z+1.5,-8,8), mates=T.us.att.filter(a=>a!==h);
+  mates.sort((a,b)=>Math.atan2(a.z-cz,a.x-cx)-Math.atan2(b.z-cz,b.x-cx));
+  const a0=mates.length?Math.atan2(mates[0].z-cz,mates[0].x-cx):0, RING=.8;
+  h.wob=false; h.look=null; h.armsUp=true; h.speed=5.5; h.ax=cx; h.az=cz;
+  mates.forEach((a,i)=>{const an=a0+i*TAU/mates.length; a.wob=false;a.look=h;a.armsUp=true;a.speed=8;a.ax=cx+Math.cos(an)*RING;a.az=cz+Math.sin(an)*RING});
+  for(const r of [...T.them.m,T.them.press]) r.sad=true;
+  if(!reduced) confetti.forEach(c=>{
+    c.m.visible=true; c.m.position.set(9+Math.random()*10,4+Math.random()*5,-6+Math.random()*12);
+    c.vy=-(2+Math.random()*2.5); c.vx=(Math.random()-.5)*1.5; c.vz=(Math.random()-.5)*1.5; c.sp=3+Math.random()*6;
+  });
+  ballTo(HX+1,s*1.7,{dur:.35,h1:0});
+  for(let t=0;t<2.6&&!T.us.att.every(a=>Math.hypot(a.ax-a.x,a.az-a.z)<.3);t+=.1) await sleep(.1);
+  for(const a of mates){a.armsUp=false;a.hug=true;a.look=h}
+  for(const a of T.us.att) a.jump=Math.PI/8*5;    // пять прыжков все вместе
+  await sleep(2.1);
+}
+async function save(kind){
+  const h=G.holder, gk=T.them.gk, s=Math.random()<.5?-1:1, top=kind==='top';
+  gk.wob=false; gk.speed=6;
+  await kickBy(h,HX,s*1.5,true);
+  gk.dive=s; gk.diveT=0; gk.az=s*1.2;
+  G.slow=.5; cine(true);
+  await ballTo(18.9,s*1.75,{dur:.45,arc:top?.4:.1,h1:top?.9:.5});
+  G.slow=1; cine(false); ball.owner=gk; ball.held=true; sfx.catch();
+  banner('Вратарь поймал мяч','bad',1.5); sfx.lost();
+  h.sad=true;
+  await sleep(1.9);
+}
+async function runAttack(){
+  G.startUs=G.us; G.startThem=G.them;
+  resetAttack(); updateHud(); cv.style.opacity='1';
+  await sleep(.5);
+  sfx.start(); banner(tf('Атака {0} из {1}',G.attack+1,CFG.attacks),'',1.2);
+  for(G.stage=0;G.stage<CFG.passes;G.stage++){
+    await sleep(arrange()+.25);
+    const to=await choosePass();
+    const ok=await ask(nextQ('pass'),'pass',to);
+    if(!ok){
+      await intercept(to);
+      await counter();
+      return;
+    }
+    await pass(to);
+  }
+  G.stage=CFG.passes;
+  await sleep(arrange()+.25);
+  const kind=await chooseShot();
+  const ok=await ask(nextQ('shot'),'shot',null);
+  if(ok) await goal(kind); else await save(kind);
+}
+async function runMatch(){
+  const fade=async()=>{cv.style.opacity='0';await sleep(.4)};
+  while(G.attack<CFG.attacks){
+    if(G.attack===CFG.rivalAttackBefore&&!G.rivalDone){
+      await rivalAttack();
+      G.rivalDone=true; await fade();
+    }
+    await runAttack();
+    G.attack++; updateHud();
+    await fade();
+  }
+  finish();
+}
+function startMatch(resume){
+  G.gen++; timers=[];
+  if(!startMatch.pre) startMatch.pre=QUESTIONS.map(q=>{const i=new Image();i.src='img/'+q.id+'.jpg';return i});
+  G.phase='match'; G.frozen=false; app.classList.remove('freeze'); app.classList.add('playing');
+  G.attack=resume?resume.attack:0; G.us=resume?resume.us:0; G.them=resume?resume.them:0;
+  G.log=resume?resume.log:[]; G.streak=0; G.rivalDone=!!(resume&&resume.rivalDone);
+  if(G.log.length){const i=QUESTIONS.findIndex(q=>q.id===G.log[G.log.length-1].id); if(i>=0) G.qi=(i+1)%QUESTIONS.length}
+  buildTeams();
+  titleEl.hidden=true; finalEl.hidden=true; hud.hidden=false; dock.innerHTML=''; dock.className='';
+  if(!startMatch.hinted){startMatch.hinted=true; $('#hint').hidden=false; setTimeout(hideHint,9000)}
+  runMatch();
+}
+function finish(){
+  G.gen++; timers=[];
+  G.phase='final'; app.classList.remove('playing');
+  resetAttack(); arrange(); cv.style.opacity='1'; dock.innerHTML=''; dock.className='';
+  sfx.end(G.us>G.them);
+  const okN=G.log.filter(e=>e.ok).length, n=G.log.length;
+  const head = tr(G.us>G.them?'Победа!':G.us===G.them?'Ничья':'Сегодня сильнее соперники');
+  const sub = tr(G.us>G.them?'Команда выиграла, потому что ты выбирал верные принципы.'
+            : G.us===G.them?'Равная игра. Пара точных решений, и победа будет вашей.'
+            : 'Перечитай принципы ниже и возьми реванш.');
+  const seen=new Map(); for(const e of G.log) seen.set(e.id,e.ok);
+  let items='';
+  for(const [id,ok] of seen){
+    let q=QUESTIONS.find(x=>x.id===id); if(!q) continue; q=loc(q);
+    const o=q.options[q.correct];
+    items+='<li class="'+(ok?'ok':'miss')+'"><span class="rmark">'+tr(ok?'Верно':'Повтори')+'</span><div><b>'+esc(o.ref)+'.</b> '+esc(o.text)+'<small>'+esc(q.title||'')+'</small>'+(q.why?'<span class="rwhy">'+esc(q.why)+'</span>':'')+'</div></li>';
+  }
+  finalEl.innerHTML='<div class="card final"><p class="eyebrow">'+tr('Игра окончена')+'</p><h2>'+head+'</h2>'+
+    '<div class="final-score">'+esc(G.team)+' '+G.us+' : '+G.them+' '+esc(tr(CFG.rivalName))+'</div>'+
+    '<p>'+sub+'</p><p>'+tr('Верных решений: ')+'<b>'+tf('{0} из {1}',okN,n)+'</b></p>'+
+    '<h3>'+tr('Принципы этой игры')+'</h3><ul class="recap">'+items+'</ul>'+
+    '<div class="btns"><button class="btn primary" type="button" id="again">'+tr('Сыграть ещё раз')+'</button><button class="btn" type="button" id="menu">'+tr('В меню')+'</button></div></div>';
+  finalEl.hidden=false; finalEl.scrollTop=0;
+  $('#again').onclick=()=>startMatch(null);
+  $('#menu').onclick=()=>{          // назад на стартовый экран: там язык, двор и цвет формы
+    G.gen++; timers=[]; G.phase='title'; G.attack=0; G.us=0; G.them=0; G.log=[]; G.frozen=false; orbReset();
+    finalEl.hidden=true; hud.hidden=true; titleEl.hidden=false; titleEl.scrollTop=0;
+    buildTeams(); resetAttack(); arrange(); updateHud();
+  };
+  $('#again').focus({preventScroll:true});
+}
+
+/* ───────────── Раскладка и ввод ───────────── */
+function layout(){
+  const w=app.clientWidth, h=app.clientHeight;
+  if(!w||!h) return;
+  const portrait = w/h < 1.05;
+  const cw=w, ch=portrait?Math.min(Math.round(w/1.2),Math.round(h*.5)):h;
+  L.cw=cw; L.ch=ch; L.cl=0; L.k=clamp(1.55/(cw/ch),1,1.7);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setSize(cw,ch,false);
+  cv.style.width=cw+'px'; cv.style.height=ch+'px';
+  camera.aspect=cw/ch; camera.updateProjectionMatrix();
+  app.classList.toggle('portrait',portrait);
+  app.style.setProperty('--stage-h',ch+'px');
+}
+function hit(e){
+  if(!G.targets) return null;
+  const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  let best=null, bd=Math.max(56,L.ch*.11);
+  for(const p of G.targets){const s=toScreen(p.x,1,p.z),d=Math.hypot(s.x-mx,s.y-my);if(d<bd){bd=d;best=p}}
+  return best;
+}
+cv.addEventListener('pointermove',e=>{if(!G.targets)return;G.hover=hit(e);cv.style.cursor=G.hover?'pointer':''});
+/* Камера: тянешь по полю мимо игроков — она вращается; двумя пальцами или колесом — приближение;
+   двойное нажатие возвращает обычный вид. */
+const drag={pts:new Map(),d0:0,z0:1,moved:false,tap:0,cand:null};
+function orbReset(){orb.yaw=0;orb.pitch=0;orb.zoom=1}
+function hideHint(){const h=$('#hint'); if(h) h.hidden=true}
+cv.addEventListener('pointerdown',e=>{
+  if(G.phase!=='match'||(e.pointerType==='mouse'&&e.button!==0)) return;
+  drag.cand=drag.pts.size?null:hit(e);       // игрока выбираем при отпускании, если палец не двигался: иначе это поворот камеры
+  drag.pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); drag.moved=false; drag.dist=0;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(drag.pts.size===2){const [a,b]=[...drag.pts.values()]; drag.d0=Math.hypot(a.x-b.x,a.y-b.y)||1; drag.z0=orb.zoom}
+  cv.classList.add('grab');
+});
+cv.addEventListener('pointermove',e=>{
+  const q=drag.pts.get(e.pointerId); if(!q) return;
+  const dx=e.clientX-q.x, dy=e.clientY-q.y; q.x=e.clientX; q.y=e.clientY;
+  if(drag.pts.size>=2){
+    const [a,b]=[...drag.pts.values()]; orb.zoom=clamp(drag.z0*drag.d0/(Math.hypot(a.x-b.x,a.y-b.y)||1),.6,1.35); drag.moved=true;
+  } else {
+    drag.dist=(drag.dist||0)+Math.abs(dx)+Math.abs(dy); if(drag.dist>8) drag.moved=true;
+    if(!drag.moved) return;
+    const sp=Math.PI/Math.max(320,L.cw);          // провести через весь экран — пол-оборота
+    orb.yaw=clamp(orb.yaw-dx*sp,-Math.PI,Math.PI); orb.pitch=clamp(orb.pitch+dy*sp*.6,-.35,.75);
+  }
+  if(drag.moved) hideHint();
+});
+function dragEnd(e){
+  if(!drag.pts.delete(e.pointerId)) return;
+  if(!drag.pts.size){
+    cv.classList.remove('grab');
+    if(!drag.moved){
+      const c=drag.cand, now=performance.now();
+      if(c&&G.pick&&G.targets&&G.targets.includes(c)&&e.type==='pointerup') G.pick(c);
+      else if(now-drag.tap<350){orbReset();drag.tap=0} else drag.tap=now;
+    }
+    drag.cand=null;
+  }
+}
+cv.addEventListener('pointerup',dragEnd); cv.addEventListener('pointercancel',dragEnd);
+cv.addEventListener('wheel',e=>{if(G.phase!=='match')return;e.preventDefault();orb.zoom=clamp(orb.zoom*(e.deltaY>0?1.08:.93),.6,1.35);hideHint()},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT') return;
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=9){
+    const b=dock.querySelectorAll('[data-key]:not(:disabled)')[n-1];
+    if(b){b.click();e.preventDefault()}
+  } else if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){
+    const g=dock.querySelector('.q-result:not([hidden]) .go'); if(g) g.click();
+  }
+});
+const prefs = {
+  load(){try{return JSON.parse(localStorage.getItem('fair-play-prefs'))||{}}catch(e){return{}}},
+  save(){try{localStorage.setItem('fair-play-prefs',JSON.stringify({team:G.team,kit:G.kit.id,yard:G.yard,muted:G.muted,musicOff:G.musicOff,qi:G.qi,lang:LANG}))}catch(e){}}
+};
+function setMuted(m){G.muted=m;sfx.setMuted(m);$('#sound').setAttribute('aria-pressed',String(!m))}
+function setMusicOff(o){G.musicOff=o;sfx.setMusic(!o);$('#music').setAttribute('aria-pressed',String(!o))}
+$('#sound').onclick=()=>{sfx.init();setMuted(!G.muted);prefs.save()};
+$('#music').onclick=()=>{sfx.init();setMusicOff(!G.musicOff);prefs.save()};
+function setKit(id){
+  G.kit=KITS.find(k=>k.id===id)||KITS[0];
+  buildTeams(); resetAttack(); arrange(); updateHud();
+}
+$('#kits').innerHTML=KITS.map(k=>'<span><input type="radio" name="kit" id="kit-'+k.id+'" value="'+k.id+'"><label for="kit-'+k.id+'" title="'+k.name+'" aria-label="'+k.name+'" style="background:linear-gradient('+k.shirt+' 62%,'+k.shorts+' 62%)"></label></span>').join('');
+$('#kits').addEventListener('change',e=>setKit(e.target.value));
+function setYard(id){
+  G.yard=id==='city'?'city':'village';
+  envs.village.visible=G.yard==='village'; envs.city.visible=G.yard==='city';
+  $('#yard-'+G.yard).checked=true;
+}
+$('#yards').addEventListener('change',e=>{setYard(e.target.value);prefs.save()});
+/* Язык: меняет все подписи на странице и имена игроков. Выбирается на стартовом экране. */
+function setLang(id,rebuild){
+  const was=tr('Комета'); LANG=LANGS.includes(id)?id:'ru';
+  { const tn=$('#team-name'); if(!tn.value.trim()||tn.value.trim()===was){tn.value=tr('Комета'); if(G.team===was) G.team=tn.value} }   // название по умолчанию переводится вместе с языком
+  document.documentElement.lang=LANG; document.title=tr('Футбольная викторина «Честная игра»');
+  $('#lang-'+LANG).checked=true;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=tr(el.dataset.t)});
+  document.querySelectorAll('[data-ta]').forEach(el=>{el.setAttribute('aria-label',tr(el.dataset.ta))});
+  dock.dataset.empty=tr('Игра идёт. Смотри на поле.');
+  KITS.forEach(k=>{const l=document.querySelector('label[for="kit-'+k.id+'"]'); if(l){l.title=tr(k.name);l.setAttribute('aria-label',tr(k.name))}});
+  if(rebuild){buildTeams(); resetAttack(); arrange(); updateHud()}
+}
+$('#langs').addEventListener('change',e=>{setLang(e.target.value,true);prefs.save()});
+$('#setup').addEventListener('submit',e=>{
+  e.preventDefault();
+  G.team=($('#team-name').value||'').trim()||tr('Комета');
+  sfx.init(); prefs.save();
+  startMatch(null);
+});
+
+/* ───────────── Запуск ───────────── */
+function boot(data){
+  data=data||{};
+  const p=prefs.load();
+  G.team=data.team||p.team||'Комета';
+  G.qi=(p.qi|0)%QUESTIONS.length; if(G.qi<0) G.qi=0;
+  setLang(data.lang||p.lang||(/^uk/i.test(navigator.language||'')?'uk':/^ru/i.test(navigator.language||'')?'ru':/^en/i.test(navigator.language||'')?'en':'ru'),false);
+  G.kit=KITS.find(k=>k.id===(data.kit||p.kit))||KITS[0];
+  $('#team-name').value=G.team;
+  $('#kit-'+G.kit.id).checked=true;
+  setMuted(!!(data.muted!==undefined?data.muted:p.muted));
+  setMusicOff(!!(data.musicOff!==undefined?data.musicOff:p.musicOff));
+  buildScene(); setYard(data.yard||p.yard); layout();
+  buildTeams(); resetAttack(); arrange(); updateHud();
+  if(data.phase==='match'&&data.attack<CFG.attacks){
+    startMatch({attack:data.attack,us:data.us,them:data.them,rivalDone:!!data.rivalDone,log:(data.log||[]).filter(e=>e.a<data.attack||(e.r&&data.rivalDone))});
+  } else if(data.phase==='final'){
+    G.us=data.us||0; G.them=data.them||0; G.log=data.log||[]; G.attack=CFG.attacks;
+    titleEl.hidden=true; finish();
+  }
+  requestAnimationFrame(frame);
+}
+new ResizeObserver(layout).observe(app);
+const hot = window.claude && window.claude.hot;
+if(hot&&hot.snapshot) hot.snapshot(()=>({
+  phase:G.phase, lang:LANG, team:G.team, kit:G.kit.id, yard:G.yard, muted:G.muted, musicOff:G.musicOff, attack:G.attack,
+  us:G.phase==='match'?G.startUs:G.us, them:G.phase==='match'?G.startThem:G.them, log:G.log, rivalDone:G.rivalDone
+}));
+if(hot&&hot.ready) hot.ready(boot); else boot((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
