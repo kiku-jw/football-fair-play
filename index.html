@@ -334,7 +334,7 @@ const CFG = {
 
 /* ───────────── Вопросы ─────────────
    situation — текст ситуации; options — два принципа:
-   ref — библейская ссылка, text — краткий пересказ принципа;
+   ref — ссылка на стих, text — текст стиха по «Переводу нового мира» (в кавычках — дословно);
    correct — номер более важного принципа (0 или 1); why — объяснение после ответа;
    title — подпись в итогах матча.
    Вопросы звучат в том порядке, в каком стоят в этом списке. */
@@ -342,175 +342,175 @@ const QUESTIONS = [
   { id:'fall', title:'Друг упал и плачет',
     situation:'Ты ведёшь мяч к воротам. Твой друг пытается тебя остановить, поскальзывается, сильно ударяется головой о землю и плачет. До ворот остаётся несколько шагов.',
     options:[
-      {ref:'Галатам 6:2', text:'Поддерживай тех, кому тяжело.'},
-      {ref:'1 Коринфянам 9:24', text:'Стремись к цели, как спортсмен на соревновании.'}],
+      {ref:'Галатам 6:2', text:'«Носите бремя друг друга».'},
+      {ref:'1 Коринфянам 9:24', text:'«Бегите же так, чтобы её получить».'}],
     correct:0, why:'Другу больно, и это важнее гола. Остановиться и помочь значит разделить его трудность.' },
   { id:'hand', title:'Гол после игры рукой',
     situation:'Мяч попал тебе в руку, и после этого ты забил. Никто не заметил, и ребята спрашивают тебя: «Рука была?»',
     options:[
-      {ref:'Эфесянам 4:25', text:'Будь честен с окружающими.'},
-      {ref:'Притчи 21:14', text:'Скрытый подарок может смягчить чей-то гнев.'}],
+      {ref:'Эфесянам 4:25', text:'«Говорите друг другу правду».'},
+      {ref:'Притчи 21:14', text:'«Тайный подарок успокаивает гнев, и взятка — сильную ярость».'}],
     correct:0, why:'Гол, добытый обманом, не радует. Сказать правду труднее, но честнее.' },
   { id:'insult', title:'Соперник обозвал',
     situation:'Соперник грубо толкнул тебя и ещё обозвал. Внутри всё кипит, хочется ответить ему тем же.',
     options:[
-      {ref:'Притчи 15:1', text:'Ответь спокойно, чтобы не разжигать ссору.'},
-      {ref:'Экклезиаст 9:10', text:'Вкладывай силы в то, за что взялся.'}],
+      {ref:'Притчи 15:1', text:'«Кроткий ответ отводит ярость, а грубое слово вызывает гнев».'},
+      {ref:'Экклезиаст 9:10', text:'«Всё, что ты можешь делать, делай, прилагая все силы».'}],
     correct:0, why:'Грубость в ответ только разжигает ссору. Спокойное слово её гасит.' },
   { id:'penalty', title:'Товарищ не забил пенальти',
     situation:'Твой товарищ не забил решающий пенальти, и команда проиграла. Все на него злятся, а он сидит один и молчит.',
     options:[
-      {ref:'Эфесянам 4:32', text:'Будь добрым, сочувствуй и умей прощать.'},
-      {ref:'Луки 17:3', text:'Скажи другу прямо, если он поступил неправильно.'}],
+      {ref:'Эфесянам 4:32', text:'«Относитесь друг к другу с добротой и глубоким состраданием, великодушно прощайте друг друга».'},
+      {ref:'Луки 17:3', text:'«Если твой брат согрешит, упрекни его...»'}],
     correct:0, why:'Ошибиться может каждый. Доброе слово сейчас нужнее, чем упрёки.' },
   { id:'newbie', title:'Новенькому не дают пас',
     situation:'В команде новенький. Он играет слабее, и ему никто не пасует. Сейчас он открыт, а ты можешь пробить сам.',
     options:[
-      {ref:'Филиппийцам 2:4', text:'Замечай, что нужно другим людям.'},
-      {ref:'Луки 16:9', text:'Используй своё имущество, чтобы приобретать друзей.'}],
+      {ref:'Филиппийцам 2:4', text:'«Заботьтесь не только о своих интересах, но и об интересах других».'},
+      {ref:'Луки 16:9', text:'«Приобретайте друзей богатством этого неправедного мира...»'}],
     correct:0, why:'Команда сильнее, когда каждый думает не только о своих голах.' },
   { id:'brag', title:'Три гола и желание хвастаться',
     situation:'Ты забил три гола, и вы победили. После игры так и тянет сказать, что команда выиграла только благодаря тебе.',
     options:[
-      {ref:'Притчи 27:2', text:'Пусть твои успехи замечают другие. Сам не хвастайся.'},
-      {ref:'Притчи 17:22', text:'Радость может придать сил.'}],
+      {ref:'Притчи 27:2', text:'«Пусть тебя хвалит кто-то другой, а не твой язык, другие люди, а не ты сам».'},
+      {ref:'Притчи 17:22', text:'«Радостное сердце — хорошее лекарство».'}],
     correct:0, why:'Радоваться победе хорошо. Хвалить самого себя — уже лишнее.' },
   { id:'home', title:'Мама просила быть к шести',
     situation:'Мама просила вернуться домой к шести. Счёт ничейный, игра в разгаре, и друзья уговаривают остаться ещё на полчаса.',
     options:[
-      {ref:'Эфесянам 6:1', text:'Слушайся родителей. Так правильно поступать.'},
-      {ref:'Притчи 17:17', text:'Будь верен другу и поддерживай его в беде.'}],
+      {ref:'Эфесянам 6:1', text:'«Дети, слушайтесь родителей, как этого хочет Господь, потому что это правильно».'},
+      {ref:'Притчи 17:17', text:'«Настоящий друг любит всегда, он брат, на которого можно положиться в беде».'}],
     correct:0, why:'Настоящие друзья поймут. Слово, данное маме, важнее ничейного счёта.' },
   { id:'mock', title:'Друзья дразнят вратаря',
     situation:'Вратарь соперников пропустил нелепый гол. Твои друзья начинают его передразнивать и зовут тебя присоединиться.',
     options:[
-      {ref:'Матфея 7:12', text:'Делай для других то, чего сам ждёшь от них.'},
-      {ref:'Экклезиаст 3:4', text:'В жизни есть место и слезам, и смеху.'}],
+      {ref:'Матфея 7:12', text:'«Во всём поступайте с людьми так, как хотите, чтобы они поступали с вами».'},
+      {ref:'Экклезиаст 3:4', text:'«Время плакать и время смеяться».'}],
     correct:0, why:'Представь себя на его месте. Тебе бы хотелось, чтобы над тобой смеялись?' },
   { id:'gloves', title:'Чужие перчатки на скамейке',
     situation:'После игры ты находишь на скамейке чужие новые вратарские перчатки. Вокруг никого, а тебе как раз нужны такие.',
     options:[
-      {ref:'Исход 20:15', text:'Не бери то, что принадлежит другому.'},
-      {ref:'Матфея 7:7', text:'Продолжай просить и искать, даже если ответ приходит не сразу.'}],
+      {ref:'Исход 20:15', text:'«Не кради».'},
+      {ref:'Матфея 7:7', text:'«Просите — и вам будет дано, ищите — и найдёте».'}],
     correct:0, why:'Найденная вещь остаётся чужой. Правильно найти хозяина и вернуть её.' },
   { id:'quit', title:'Проиграли 0:5',
     situation:'Вы проиграли 0:5. Хочется всё бросить и больше никогда не выходить играть.',
     options:[
-      {ref:'Галатам 5:26', text:'Не дразни других ради соперничества и не завидуй их успехам.'},
-      {ref:'Экклезиаст 3:12', text:'Радуйся жизни и делай добро.'}],
+      {ref:'Галатам 5:26', text:'«Не будем становиться тщеславными, не будем подстрекать друг друга к соперничеству и друг другу завидовать».'},
+      {ref:'Экклезиаст 3:12', text:'«Нет для человека ничего лучше, чем радоваться и делать в жизни добро».'}],
     correct:0, why:'Отдых должен приносить радость, но важнее не доказывать, что ты лучше других.' },
   { id:'bench', title:'Друга выбрали первым',
     situation:'Во дворе делятся на команды. Твоего друга выбирают первым, все его хвалят, а тебя берут последним. Тебе обидно.',
     options:[
-      {ref:'Псалом 133:1', text:'Береги единство с теми, кто рядом.'},
-      {ref:'Левит 19:15', text:'Решай спор беспристрастно.'}],
+      {ref:'Псалом 133:1', text:'«Как хорошо и как приятно, когда братья живут вместе в единстве!»'},
+      {ref:'Левит 19:15', text:'«Судите ближнего по справедливости».'}],
     correct:0, why:'В вопросах, где не нарушаются Божьи нормы, лучше сохранять мир.' },
   { id:'revenge', title:'Шанс отомстить',
     situation:'Соперник нарочно ударил тебя по ногам, и никто этого не увидел. Через минуту у тебя появляется шанс так же ударить его.',
     options:[
-      {ref:'Римлянам 12:21', text:'На плохой поступок отвечай добром.'},
-      {ref:'Исход 21:24', text:'В древнем законе наказание должно было соответствовать ущербу.'}],
+      {ref:'Римлянам 12:21', text:'«Не будь побеждён злом, но побеждай зло добром».'},
+      {ref:'Исход 21:24', text:'«Глаз за глаз, зуб за зуб, руку за руку, ногу за ногу».'}],
     correct:0, why:'Ответить ударом на удар легко. Удержаться и порадовать Иегову — вот настоящая сила.' },
   { id:'small', title:'Младший просится в игру',
     situation:'Во двор пришёл мальчик помладше и просится в игру. Ребята говорят: «Он маленький, будет только мешать».',
     options:[
-      {ref:'Римлянам 15:7', text:'Принимай других тепло, следуя примеру Христа.'},
-      {ref:'1 Коринфянам 14:20', text:'Рассуждай зрело и держись подальше от зла.'}],
+      {ref:'Римлянам 15:7', text:'«Поэтому радушно принимайте друг друга, как и Христос радушно принял вас, и этим вы прославите Бога».'},
+      {ref:'1 Коринфянам 14:20', text:'«Братья, не будьте умом как дети. На злое будьте младенцами, а размышляйте как взрослые».'}],
     correct:0, why:'Игра пройдёт, а друзья останутся.' },
   { id:'argue', title:'Спор из-за гола',
     situation:'Вы спорите с соперниками, был гол или мяч прошёл мимо. Никто не уступает, игра остановилась, все кричат.',
     options:[
-      {ref:'Римлянам 15:1', text:'Если у тебя больше сил, помогай тем, кому тяжело.'},
-      {ref:'Притчи 28:1', text:'Честный человек может действовать смело.'}],
+      {ref:'Римлянам 15:1', text:'«Мы, сильные, должны учитывать слабости слабых и угождать не только себе».'},
+      {ref:'Притчи 28:1', text:'«Праведные смелы, как лев».'}],
     correct:0, why:'Если ты умелее других, тогда помогай неопытным тоже получать радость от игры.' }
 ];
 /* ───────────── Українська версія ─────────────
-   Варіанти відповідей стисло передають зміст біблійних принципів.
+   Вірші — дослівно з українського «Перекладу нового світу», як їх надіслав автор гри.
    Ключ — id запитання; порядок варіантів той самий, що й у QUESTIONS. */
 const QUESTIONS_UK = {
   fall:{ title:'Друг упав і плаче',
     situation:'Ти ведеш м’яч до воріт. Твій друг намагається тебе зупинити, послизається, сильно вдаряється головою об землю і плаче. До воріт залишається кілька кроків.',
     options:[
-      {ref:'Галатів 6:2', text:'Підтримуй тих, кому важко.'},
-      {ref:'1 Коринфян 9:24', text:'Іди до мети, як спортсмен на змаганнях.'}],
+      {ref:'Галатів 6:2', text:'«Не переставайте носити тягарі одне одного».'},
+      {ref:'1 Коринфян 9:24', text:'«Тож біжіть так, щоб отримати нагороду».'}],
     why:'Другові боляче, і це важливіше за гол. Зупинитися й допомогти означає розділити його труднощі.' },
   hand:{ title:'Гол після гри рукою',
     situation:'М’яч влучив тобі в руку, і після цього ти забив. Ніхто не помітив, і хлопці питають тебе: «Рука була?»',
     options:[
-      {ref:'Ефесян 4:25', text:'Будь чесним з іншими.'},
-      {ref:'Прислів’я 21:14', text:'Таємний подарунок може пом’якшити чийсь гнів.'}],
+      {ref:'Ефесян 4:25', text:'«Нехай кожен з вас говорить правду своєму ближньому».'},
+      {ref:'Прислів’я 21:14', text:'«Подарунок, зроблений потай, вгамовує гнів, а хабар захований — сильну лють».'}],
     why:'Гол, здобутий обманом, не тішить. Сказати правду важче, але чесніше.' },
   insult:{ title:'Суперник образив тебе',
     situation:'Суперник грубо штовхнув тебе та ще й обізвав. Усередині все кипить, хочеться відповісти йому тим самим.',
     options:[
-      {ref:'Прислів’я 15:1', text:'Відповідай спокійно, щоб не розпалювати сварку.'},
-      {ref:'Екклезіаста 9:10', text:'Докладай зусиль до того, за що взявся.'}],
+      {ref:'Прислів’я 15:1', text:'«Лагідна відповідь лють відвертає, а різке слово викликає гнів».'},
+      {ref:'Екклезіаста 9:10', text:'«Усе, що в змозі робити твоя рука, роби з усіх сил».'}],
     why:'Грубість у відповідь лише розпалює сварку. Спокійне слово її гасить.' },
   penalty:{ title:'Товариш не забив пенальті',
     situation:'Твій товариш не забив вирішальний пенальті, і команда програла. Усі на нього зляться, а він сидить сам і мовчить.',
     options:[
-      {ref:'Ефесян 4:32', text:'Будь добрим, співчувай і вмій прощати.'},
-      {ref:'Луки 17:3', text:'Скажи другові прямо, якщо він вчинив неправильно.'}],
+      {ref:'Ефесян 4:32', text:'«Натомість будьте добрі одне до одного, виявляйте сердечне співчуття та з готовністю прощайте одне одного».'},
+      {ref:'Луки 17:3', text:'«Якщо твій брат учинить гріх, докори йому».'}],
     why:'Помилитися може кожен. Добре слово зараз потрібніше, ніж докори.' },
   newbie:{ title:'Новачку не дають пас',
     situation:'У команді новачок. Він грає слабше, і йому ніхто не пасує. Зараз він відкритий, а ти можеш пробити сам.',
     options:[
-      {ref:'Філіппійців 2:4', text:'Помічай, чого потребують інші.'},
-      {ref:'Луки 16:9', text:'Використовуй те, що маєш, щоб здобувати друзів.'}],
+      {ref:'Філіппійців 2:4', text:'«Дбаючи не лише про власні інтереси, а й про інтереси інших».'},
+      {ref:'Луки 16:9', text:'«Здобувайте собі друзів багатством неправедним».'}],
     why:'Команда сильніша, коли кожен думає не лише про власні голи.' },
   brag:{ title:'Три голи і бажання похвалитися',
     situation:'Ти забив три голи, і ви перемогли. Після гри так і кортить сказати, що команда виграла тільки завдяки тобі.',
     options:[
-      {ref:'Прислів’я 27:2', text:'Нехай твої успіхи помічають інші. Сам не хвалися.'},
-      {ref:'Прислів’я 17:22', text:'Радість може додавати сил.'}],
+      {ref:'Прислів’я 27:2', text:'«Нехай тебе вихваляють люди, а не власні уста, хай це роблять інші, а не губи твої».'},
+      {ref:'Прислів’я 17:22', text:'«Радісне серце — неначе добрі ліки».'}],
     why:'Радіти перемозі добре. Хвалити самого себе — вже зайве.' },
   home:{ title:'Мама просила повернутися до шостої',
     situation:'Мама просила повернутися додому до шостої. Рахунок нічийний, гра в розпалі, і друзі вмовляють залишитися ще на пів години.',
     options:[
-      {ref:'Ефесян 6:1', text:'Слухайся батьків. Так правильно робити.'},
-      {ref:'Прислів’я 17:17', text:'Будь відданим другом і підтримуй у біді.'}],
+      {ref:'Ефесян 6:1', text:'«Діти, будьте слухняні своїм батькам, пам’ятаючи про єдність з Господом, бо робити так — праведно».'},
+      {ref:'Прислів’я 17:17', text:'«Справжній друг любить повсякчас і в нещасті стає рідним братом».'}],
     why:'Справжні друзі зрозуміють. Слово, дане мамі, важливіше за нічийний рахунок.' },
   mock:{ title:'Друзі дражнять воротаря',
     situation:'Воротар суперників пропустив безглуздий гол. Твої друзі починають його передражнювати й кличуть тебе приєднатися.',
     options:[
-      {ref:'Матвія 7:12', text:'Роби для інших те, чого сам чекаєш від них.'},
-      {ref:'Екклезіаста 3:4', text:'У житті є місце і сльозам, і сміху.'}],
+      {ref:'Матвія 7:12', text:'«Тож усе, що хочете, аби робили вам люди, те робіть їм і ви».'},
+      {ref:'Екклезіаста 3:4', text:'«Час плакати і час сміятися».'}],
     why:'Уяви себе на його місці. Тобі б хотілося, щоб з тебе сміялися?' },
   gloves:{ title:'Чужі рукавички на лавці',
     situation:'Після гри ти знаходиш на лавці чужі нові воротарські рукавички. Навколо нікого, а тобі якраз потрібні такі.',
     options:[
-      {ref:'Вихід 20:15', text:'Не бери того, що належить іншому.'},
-      {ref:'Матвія 7:7', text:'Далі проси й шукай, навіть якщо відповідь приходить не одразу.'}],
+      {ref:'Вихід 20:15', text:'«Не кради».'},
+      {ref:'Матвія 7:7', text:'«Невпинно просіть — і отримаєте, шукайте — і знайдете».'}],
     why:'Знайдена річ залишається чужою. Правильно знайти власника й повернути її.' },
   quit:{ title:'Програли 0:5',
     situation:'Ви програли 0:5. Хочеться все кинути й більше ніколи не виходити грати.',
     options:[
-      {ref:'Галатів 5:26', text:'Не зачіпай інших заради суперництва й не заздри їхнім успіхам.'},
-      {ref:'Екклезіаста 3:12', text:'Радій життю і роби добро.'}],
+      {ref:'Галатів 5:26', text:'«Не ставаймо пихатими, не підштовхуймо одне одного до суперництва і не маймо заздрості одне до одного».'},
+      {ref:'Екклезіаста 3:12', text:'«Для людини немає нічого ліпшого, ніж радіти і робити добро у своєму житті».'}],
     why:'Відпочинок має приносити радість, але важливіше не доводити, що ти кращий за інших.' },
   bench:{ title:'Друга вибрали першим',
     situation:'У дворі діляться на команди. Твого друга вибирають першим, усі його хвалять, а тебе беруть останнім. Тобі прикро.',
     options:[
-      {ref:'Псалом 133:1', text:'Бережи єдність з тими, хто поруч.'},
-      {ref:'Левіт 19:15', text:'Вирішуй суперечку без упереджень.'}],
+      {ref:'Псалом 133:1', text:'«Як же добре й приємно, коли брати живуть разом у єдності!»'},
+      {ref:'Левіт 19:15', text:'«Суди свого ближнього справедливо».'}],
     why:'У питаннях, де не порушуються Божі норми, краще зберігати мир.' },
   revenge:{ title:'Шанс помститися',
     situation:'Суперник навмисно вдарив тебе по ногах, і ніхто цього не побачив. За хвилину в тебе з’являється шанс так само вдарити його.',
     options:[
-      {ref:'Римлян 12:21', text:'На поганий вчинок відповідай добром.'},
-      {ref:'Вихід 21:24', text:'За давнім законом покарання мало відповідати шкоді.'}],
+      {ref:'Римлян 12:21', text:'«Не дозволяй злу перемогти тебе, а завжди перемагай зло добром».'},
+      {ref:'Вихід 21:24', text:'«Око за око, зуб за зуб, руку за руку, ногу за ногу».'}],
     why:'Відповісти ударом на удар легко. Стриматися й порадувати Єгову — ось справжня сила.' },
   small:{ title:'Молодший проситься до гри',
     situation:'У двір прийшов молодший хлопчик і проситься до гри. Хлопці кажуть: «Він малий, тільки заважатиме».',
     options:[
-      {ref:'Римлян 15:7', text:'Приймай інших тепло, наслідуючи Христа.'},
-      {ref:'1 Коринфян 14:20', text:'Міркуй зріло і тримайся подалі від зла.'}],
+      {ref:'Римлян 15:7', text:'«Отже, щиро приймайте одне одного, як і Христос прийняв вас, і це приноситиме Богові славу».'},
+      {ref:'1 Коринфян 14:20', text:'«Брати, хай мислення ваше буде не як у дітей. Будьте малими дітьми щодо зла, але мислення майте як у дорослих».'}],
     why:'Гра мине, а друзі залишаться.' },
   argue:{ title:'Суперечка через гол',
     situation:'Ви сперечаєтеся із суперниками, чи був гол, чи м’яч пройшов повз ворота. Ніхто не поступається, гра зупинилася, усі кричать.',
     options:[
-      {ref:'Римлян 15:1', text:'Якщо маєш більше сил, допомагай тим, кому важко.'},
-      {ref:'Прислів’я 28:1', text:'Чесна людина може діяти сміливо.'}],
+      {ref:'Римлян 15:1', text:'«Ми, сильні, повинні носити слабкості несильних, а не догоджати собі».'},
+      {ref:'Прислів’я 28:1', text:'«Праведний безстрашний, наче лев».'}],
     why:'Якщо ти вправніший за інших, допомагай недосвідченим теж отримувати радість від гри.' }
 };
 /* Тексти інтерфейсу: російський рядок → український. tr() повертає переклад, якщо вибрано українську. */
@@ -554,91 +554,91 @@ const UK = {
   'Принципы этой игры':'Принципи цієї гри', 'Сыграть ещё раз':'Зіграти ще раз'
 };
 /* ───────────── English version ─────────────
-   Answer choices summarize the Bible principles in plain language. */
+   Verses are quoted word for word from the New World Translation (2013 revision), as sent by the game's author. */
 const QUESTIONS_EN = {
   fall:{ title:'A friend falls and cries',
     situation:'You are dribbling toward the goal. Your friend tries to stop you, slips, hits his head hard on the ground, and starts crying. The goal is just a few steps away.',
     options:[
-      {ref:'Galatians 6:2', text:'Help those who are having a hard time.'},
-      {ref:'1 Corinthians 9:24', text:'Pursue your goal like an athlete in a race.'}],
+      {ref:'Galatians 6:2', text:'“Go on carrying the burdens of one another.”'},
+      {ref:'1 Corinthians 9:24', text:'“Run in such a way that you may win it.”'}],
     why:'Your friend is hurt, and that matters more than a goal. Stopping to help means sharing his burden.' },
   hand:{ title:'A goal after a handball',
     situation:'The ball hit your hand, and then you scored. Nobody noticed, and the boys ask you: “Was it a handball?”',
     options:[
-      {ref:'Ephesians 4:25', text:'Be honest with the people around you.'},
-      {ref:'Proverbs 21:14', text:'A private gift can soften someone’s anger.'}],
+      {ref:'Ephesians 4:25', text:'“Each one of you speak truth with his neighbor.”'},
+      {ref:'Proverbs 21:14', text:'“A secret gift subdues anger, and a hidden bribe, fierce rage.”'}],
     why:'A goal won by cheating brings no joy. Telling the truth is harder, but it is honest.' },
   insult:{ title:'An opponent insults you',
     situation:'An opponent shoved you roughly and called you a name. You are boiling inside and want to answer him the same way.',
     options:[
-      {ref:'Proverbs 15:1', text:'Respond calmly to keep a quarrel from escalating.'},
-      {ref:'Ecclesiastes 9:10', text:'Give your best effort to the task at hand.'}],
+      {ref:'Proverbs 15:1', text:'“A mild answer turns away rage, but a harsh word stirs up anger.”'},
+      {ref:'Ecclesiastes 9:10', text:'“Whatever your hand finds to do, do with all your might.”'}],
     why:'A rude answer only makes a quarrel worse. A calm word puts it out.' },
   penalty:{ title:'A teammate misses a penalty',
     situation:'Your teammate missed the deciding penalty, and the team lost. Everyone is mad at him, and he is sitting alone in silence.',
     options:[
-      {ref:'Ephesians 4:32', text:'Show kindness, have compassion, and be ready to forgive.'},
-      {ref:'Luke 17:3', text:'Speak up when a friend does something wrong.'}],
+      {ref:'Ephesians 4:32', text:'“Become kind to one another, tenderly compassionate, freely forgiving one another.”'},
+      {ref:'Luke 17:3', text:'“If your brother commits a sin, rebuke him.”'}],
     why:'Anyone can make a mistake. Right now a kind word is needed more than blame.' },
   newbie:{ title:'Nobody passes the ball to the new player',
     situation:'There is a new boy on the team. He is not as good, and nobody passes to him. Right now he is open, but you could take the shot yourself.',
     options:[
-      {ref:'Philippians 2:4', text:'Pay attention to what other people need.'},
-      {ref:'Luke 16:9', text:'Use what you own to build friendships.'}],
+      {ref:'Philippians 2:4', text:'“As you look out not only for your own interests, but also for the interests of others.”'},
+      {ref:'Luke 16:9', text:'“Make friends for yourselves by means of the unrighteous riches.”'}],
     why:'A team is stronger when each player thinks about more than his own goals.' },
   brag:{ title:'Three goals and the desire to boast',
     situation:'You scored three goals, and your team won. After the game you really want to say that the team won only because of you.',
     options:[
-      {ref:'Proverbs 27:2', text:'Let others notice your achievements. Avoid boasting.'},
-      {ref:'Proverbs 17:22', text:'Joy can lift your spirits.'}],
+      {ref:'Proverbs 27:2', text:'“Let someone else praise you, and not your own mouth; others, and not your own lips.”'},
+      {ref:'Proverbs 17:22', text:'“A joyful heart is good medicine.”'}],
     why:'Being happy about a win is good. Praising yourself is too much.' },
   home:{ title:'Mom asked you to be home by six',
     situation:'Mom asked you to be home by six. The score is tied, the game is in full swing, and your friends beg you to stay another half hour.',
     options:[
-      {ref:'Ephesians 6:1', text:'Listen to your parents and do what they ask.'},
-      {ref:'Proverbs 17:17', text:'Stay loyal to your friends and stand by them in trouble.'}],
+      {ref:'Ephesians 6:1', text:'“Children, be obedient to your parents in union with the Lord, for this is righteous.”'},
+      {ref:'Proverbs 17:17', text:'“A true friend shows love at all times and is a brother who is born for times of distress.”'}],
     why:'Real friends will understand. Your word to Mom matters more than a tied score.' },
   mock:{ title:'Friends make fun of the goalkeeper',
     situation:'The other team’s goalkeeper let in a silly goal. Your friends start mocking him and call you to join in.',
     options:[
-      {ref:'Matthew 7:12', text:'Treat others the way you would want to be treated.'},
-      {ref:'Ecclesiastes 3:4', text:'Life has room for both tears and laughter.'}],
+      {ref:'Matthew 7:12', text:'“All things, therefore, that you want men to do to you, you also must do to them.”'},
+      {ref:'Ecclesiastes 3:4', text:'“A time to weep and a time to laugh.”'}],
     why:'Imagine yourself in his place. Would you want to be laughed at?' },
   gloves:{ title:'Someone else’s gloves on the bench',
     situation:'After the game you find someone’s brand-new goalkeeper gloves on the bench. Nobody is around, and you need a pair just like them.',
     options:[
-      {ref:'Exodus 20:15', text:'Leave other people’s belongings alone.'},
-      {ref:'Matthew 7:7', text:'Keep asking and looking, even when the answer takes time.'}],
+      {ref:'Exodus 20:15', text:'“You must not steal.”'},
+      {ref:'Matthew 7:7', text:'“Keep on asking, and it will be given you; keep on seeking, and you will find.”'}],
     why:'Something you find still belongs to someone else. The right thing is to find the owner and return it.' },
   quit:{ title:'Losing 0–5',
     situation:'You lost 0–5. You feel like giving up and never coming out to play again.',
     options:[
-      {ref:'Galatians 5:26', text:'Avoid provoking rivalry or resenting others’ success.'},
-      {ref:'Ecclesiastes 3:12', text:'Enjoy life and look for ways to do good.'}],
+      {ref:'Galatians 5:26', text:'“Let us not become egotistical, stirring up competition with one another, envying one another.”'},
+      {ref:'Ecclesiastes 3:12', text:'“There is nothing better for them than to rejoice and to do good during their life.”'}],
     why:'Play should bring joy, but it matters more not to try to prove that you are better than others.' },
   bench:{ title:'Your friend is chosen first',
     situation:'The boys in the yard are picking teams. Your friend is chosen first and everyone praises him, but you are picked last. It hurts.',
     options:[
-      {ref:'Psalm 133:1', text:'Value unity with the people around you.'},
-      {ref:'Leviticus 19:15', text:'Judge a dispute without taking sides unfairly.'}],
+      {ref:'Psalm 133:1', text:'“Look! How good and how pleasant it is for brothers to dwell together in unity!”'},
+      {ref:'Leviticus 19:15', text:'“With justice you should judge your fellow man.”'}],
     why:'In matters where God’s standards are not broken, it is better to keep the peace.' },
   revenge:{ title:'A chance to get revenge',
     situation:'An opponent kicked your legs on purpose, and nobody saw it. A minute later you get a chance to kick him the same way.',
     options:[
-      {ref:'Romans 12:21', text:'Answer wrongdoing with kindness.'},
-      {ref:'Exodus 21:24', text:'The ancient law called for a penalty proportionate to the harm.'}],
+      {ref:'Romans 12:21', text:'“Do not let yourself be conquered by the evil, but keep conquering the evil with the good.”'},
+      {ref:'Exodus 21:24', text:'“Eye for eye, tooth for tooth, hand for hand, foot for foot.”'}],
     why:'Hitting back is easy. Holding back and making Jehovah glad is real strength.' },
   small:{ title:'A younger child wants to join the game',
     situation:'A younger boy comes to the yard and asks to join the game. The boys say: “He’s too little, he’ll only get in the way.”',
     options:[
-      {ref:'Romans 15:7', text:'Follow Christ’s example by making others feel welcome.'},
-      {ref:'1 Corinthians 14:20', text:'Think with maturity and stay clear of wrongdoing.'}],
+      {ref:'Romans 15:7', text:'“So welcome one another, just as the Christ also welcomed you, with glory to God in view.”'},
+      {ref:'1 Corinthians 14:20', text:'“Brothers, do not become young children in your understanding, but be young children as to badness; and become full-grown in your understanding.”'}],
     why:'The game will end, but friends will remain.' },
   argue:{ title:'An argument over a goal',
     situation:'You and the other team are arguing about whether it was a goal or the ball went wide. Nobody gives in, the game has stopped, and everyone is shouting.',
     options:[
-      {ref:'Romans 15:1', text:'Use your strength to help those who are struggling.'},
-      {ref:'Proverbs 28:1', text:'Doing what is right helps you act with courage.'}],
+      {ref:'Romans 15:1', text:'“We, though, who are strong ought to bear the weaknesses of those not strong, and not to be pleasing ourselves.”'},
+      {ref:'Proverbs 28:1', text:'“The righteous are as confident as a lion.”'}],
     why:'If you are more skilled than others, help the less experienced enjoy the game too.' }
 };
 const EN = {
